@@ -1,3 +1,4 @@
+
 {
   "name": "nordway-logistics-2",
   "private": true,
@@ -9,6 +10,7 @@
     "preview": "vite preview --host 0.0.0.0"
   },
   "dependencies": {
+    "@supabase/supabase-js": "^2.90.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "lucide-react": "^0.468.0"
