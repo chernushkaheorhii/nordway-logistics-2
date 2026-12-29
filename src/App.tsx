@@ -4,14 +4,99 @@ import {
   LayoutDashboard, Truck, Package, Map, Wallet,
   GraduationCap, Mail, Settings, Bell, Menu,
   ArrowUpRight, ChevronRight, TrendingUp, Globe,
-  CircleDollarSign
+  CircleDollarSign, X, CheckCircle, Info
 } from 'lucide-react'
 import './style.css'
 
-const loads = [
-  { id: 'NW-2041', from: 'Варшава 🇵🇱', to: 'Київ 🇺🇦', cargo: 'Побутова техніка', weight: '18 т', price: '€1 850', type: 'Тент' },
-  { id: 'NW-2042', from: 'Берлін 🇩🇪', to: 'Львів 🇺🇦', cargo: 'Промислове обладнання', weight: '12 т', price: '€1 420', type: 'Тент' },
-  { id: 'NW-2043', from: 'Прага 🇨🇿', to: 'Одеса 🇺🇦', cargo: 'Продукти харчування', weight: '20 т', price: '€2 100', type: 'Рефрижератор' },
+type Load = {
+  id: string
+  from: string
+  to: string
+  cargo: string
+  weight: string
+  price: string
+  type: string
+  distance: string
+  deadline: string
+  description: string
+}
+
+const europeLoads: Load[] = [
+  {
+    id: 'NW-2041', from: 'Варшава 🇵🇱', to: 'Київ 🇺🇦',
+    cargo: 'Побутова техніка', weight: '18 т', price: '€1 850',
+    type: 'Тент', distance: '690 км', deadline: '2 дні',
+    description: 'Палетований вантаж. Завантаження на складі. Потрібен справний автомобіль.'
+  },
+  {
+    id: 'NW-2042', from: 'Берлін 🇩🇪', to: 'Львів 🇺🇦',
+    cargo: 'Промислове обладнання', weight: '12 т', price: '€1 420',
+    type: 'Тент', distance: '780 км', deadline: '3 дні',
+    description: 'Промислове обладнання на палетах. Потрібне надійне кріплення.'
+  },
+  {
+    id: 'NW-2043', from: 'Прага 🇨🇿', to: 'Одеса 🇺🇦',
+    cargo: 'Продукти харчування', weight: '20 т', price: '€2 100',
+    type: 'Рефрижератор', distance: '1 250 км', deadline: '3 дні',
+    description: 'Продукти з температурним режимом +2…+6°C.'
+  },
+  {
+    id: 'NW-2044', from: 'Гамбург 🇩🇪', to: 'Рівне 🇺🇦',
+    cargo: 'Автозапчастини', weight: '8 т', price: '€1 300',
+    type: 'Тент', distance: '1 100 км', deadline: '4 дні',
+    description: 'Палетований вантаж. Завантаження за попереднім записом.'
+  },
+  {
+    id: 'NW-2045', from: 'Мілан 🇮🇹', to: 'Львів 🇺🇦',
+    cargo: 'Меблі', weight: '15 т', price: '€1 950',
+    type: 'Мега', distance: '1 400 км', deadline: '4 дні',
+    description: 'Меблі в упаковці. Необхідно забезпечити захист від пошкоджень.'
+  },
+  {
+    id: 'NW-2046', from: 'Будапешт 🇭🇺', to: 'Київ 🇺🇦',
+    cargo: 'Одяг та текстиль', weight: '10 т', price: '€1 500',
+    type: 'Тент', distance: '900 км', deadline: '3 дні',
+    description: 'Легкий палетований вантаж. Стандартне завантаження.'
+  }
+]
+
+const usaLoads: Load[] = [
+  {
+    id: 'US-3101', from: 'Chicago 🇺🇸', to: 'Los Angeles 🇺🇸',
+    cargo: 'Electronics', weight: '18 т', price: '$2,450',
+    type: 'Dry Van', distance: '2,800 км', deadline: '3 дні',
+    description: 'Electronics on pallets. Secure transportation required.'
+  },
+  {
+    id: 'US-3102', from: 'Dallas 🇺🇸', to: 'Houston 🇺🇸',
+    cargo: 'Food products', weight: '16 т', price: '$1,900',
+    type: 'Reefer', distance: '385 км', deadline: '1 день',
+    description: 'Temperature-controlled freight. Keep +4°C.'
+  },
+  {
+    id: 'US-3103', from: 'New York 🇺🇸', to: 'Miami 🇺🇸',
+    cargo: 'Furniture', weight: '20 т', price: '$2,800',
+    type: 'Dry Van', distance: '2,050 км', deadline: '3 дні',
+    description: 'Furniture packed on pallets. Handle with care.'
+  },
+  {
+    id: 'US-3104', from: 'Atlanta 🇺🇸', to: 'Orlando 🇺🇸',
+    cargo: 'Clothing', weight: '12 т', price: '$1,250',
+    type: 'Dry Van', distance: '705 км', deadline: '2 дні',
+    description: 'Retail clothing shipment. Standard delivery.'
+  },
+  {
+    id: 'US-3105', from: 'Phoenix 🇺🇸', to: 'Denver 🇺🇸',
+    cargo: 'Construction materials', weight: '22 т', price: '$2,100',
+    type: 'Flatbed', distance: '950 км', deadline: '2 дні',
+    description: 'Construction materials. Proper load securing required.'
+  },
+  {
+    id: 'US-3106', from: 'Seattle 🇺🇸', to: 'Portland 🇺🇸',
+    cargo: 'Paper products', weight: '14 т', price: '$1,100',
+    type: 'Dry Van', distance: '280 км', deadline: '1 день',
+    description: 'Paper products on pallets. Standard delivery.'
+  }
 ]
 
 const menu = [
@@ -28,6 +113,24 @@ export default function App() {
   const [active, setActive] = useState('Панель управління')
   const [market, setMarket] = useState('Європа')
   const [mobileMenu, setMobileMenu] = useState(false)
+  const [selectedLoad, setSelectedLoad] = useState<Load | null>(null)
+  const [accepted, setAccepted] = useState<string[]>([])
+  const [declined, setDeclined] = useState<string[]>([])
+
+  const loads = market === 'Європа' ? europeLoads : usaLoads
+
+  function acceptLoad(load: Load) {
+    if (!accepted.includes(load.id)) {
+      setAccepted([...accepted, load.id])
+    }
+    setSelectedLoad(null)
+    alert(`Замовлення ${load.id} прийнято! Воно додане до активних перевезень.`)
+  }
+
+  function declineLoad(load: Load) {
+    setDeclined([...declined, load.id])
+    setSelectedLoad(null)
+  }
 
   return (
     <div className="app">
@@ -36,14 +139,19 @@ export default function App() {
           <div className="brand-logo">N</div>
           <div><b>NORDWAY</b><small>LOGISTICS 2.0</small></div>
         </div>
+
         <div className="menu-label">ГОЛОВНЕ МЕНЮ</div>
+
         {menu.map(item => {
           const Icon = item.icon
           return (
             <button
               key={item.name}
               className={`nav-item ${active === item.name ? 'selected' : ''}`}
-              onClick={() => { setActive(item.name); setMobileMenu(false) }}
+              onClick={() => {
+                setActive(item.name)
+                setMobileMenu(false)
+              }}
             >
               <Icon size={19} />
               <span>{item.name}</span>
@@ -51,6 +159,7 @@ export default function App() {
             </button>
           )
         })}
+
         <div className="sidebar-bottom">
           <Settings size={18} /> Налаштування
           <div className="profile">
@@ -105,15 +214,15 @@ export default function App() {
             </div>
             <div className="stat">
               <div className="stat-icon orange"><Truck /></div>
-              <span>АВТОМОБІЛІ</span>
-              <strong>0</strong>
-              <small>Активних перевезень</small>
+              <span>АКТИВНІ ПЕРЕВЕЗЕННЯ</span>
+              <strong>{accepted.length}</strong>
+              <small>Прийнятих замовлень</small>
             </div>
             <div className="stat">
               <div className="stat-icon purple"><Package /></div>
               <span>УГОДИ</span>
-              <strong>0</strong>
-              <small>Завершених замовлень</small>
+              <strong>{accepted.length}</strong>
+              <small>Прийнятих замовлень</small>
             </div>
           </div>
 
@@ -126,7 +235,10 @@ export default function App() {
               {['Європа', 'США'].map(m => (
                 <button
                   className={market === m ? 'active' : ''}
-                  onClick={() => setMarket(m)}
+                  onClick={() => {
+                    setMarket(m)
+                    setSelectedLoad(null)
+                  }}
                   key={m}
                 >
                   {m === 'США' ? '🇺🇸 ' : '🇪🇺 '}{m}
@@ -136,40 +248,124 @@ export default function App() {
           </div>
 
           <div className="loads">
-            {loads.map((load, i) => (
+            {loads.filter(load => !declined.includes(load.id)).map(load => (
               <div className="load-card" key={load.id}>
                 <div className="load-top">
-                  <span>{market === 'Європа' ? load.id : `US-${3100 + i}`}</span>
-                  <span className="available">● Відкритий</span>
+                  <span>{load.id}</span>
+                  <span className="available">
+                    ● {accepted.includes(load.id) ? 'Прийнятий' : 'Відкритий'}
+                  </span>
                 </div>
+
                 <div className="route">
                   <div>
                     <small>ЗВІДКИ</small>
-                    <b>{market === 'Європа' ? load.from : ['Chicago 🇺🇸', 'Dallas 🇺🇸', 'New York 🇺🇸'][i]}</b>
+                    <b>{load.from}</b>
                   </div>
                   <ArrowUpRight />
                   <div>
                     <small>КУДИ</small>
-                    <b>{market === 'Європа' ? load.to : ['Los Angeles 🇺🇸', 'Houston 🇺🇸', 'Miami 🇺🇸'][i]}</b>
+                    <b>{load.to}</b>
                   </div>
                 </div>
+
                 <div className="load-details">
                   <span>{load.cargo}</span>
                   <span>{load.weight}</span>
                   <span>{load.type}</span>
                 </div>
+
                 <div className="load-bottom">
                   <div>
                     <small>СТАВКА</small>
-                    <strong>{market === 'Європа' ? load.price : ['$2,450', '$1,900', '$2,800'][i]}</strong>
+                    <strong>{load.price}</strong>
                   </div>
-                  <button onClick={() => alert('Це демонстраційна версія. Механіку прийняття вантажів додамо наступним етапом.')}>
+                  <button onClick={() => setSelectedLoad(load)}>
                     Детальніше <ChevronRight size={16} />
                   </button>
                 </div>
               </div>
             ))}
           </div>
+
+          {selectedLoad && (
+            <div style={{
+              position: 'fixed', inset: 0, zIndex: 1000,
+              background: 'rgba(0,0,0,0.65)',
+              display: 'flex', alignItems: 'center',
+              justifyContent: 'center', padding: '16px'
+            }}>
+              <div style={{
+                background: '#fff', color: '#172033',
+                width: '100%', maxWidth: '480px',
+                borderRadius: '16px', padding: '22px',
+                maxHeight: '90vh', overflowY: 'auto'
+              }}>
+                <div style={{
+                  display: 'flex', justifyContent: 'space-between',
+                  alignItems: 'center', marginBottom: '16px'
+                }}>
+                  <div>
+                    <small>ЗАМОВЛЕННЯ</small>
+                    <h2 style={{ margin: '5px 0' }}>{selectedLoad.id}</h2>
+                  </div>
+                  <button onClick={() => setSelectedLoad(null)}>
+                    <X />
+                  </button>
+                </div>
+
+                <h3 style={{ marginBottom: '12px' }}>
+                  {selectedLoad.from} → {selectedLoad.to}
+                </h3>
+
+                <p><b>Вантаж:</b> {selectedLoad.cargo}</p>
+                <p><b>Вага:</b> {selectedLoad.weight}</p>
+                <p><b>Тип автомобіля:</b> {selectedLoad.type}</p>
+                <p><b>Відстань:</b> {selectedLoad.distance}</p>
+                <p><b>Термін доставки:</b> {selectedLoad.deadline}</p>
+                <p><b>Ставка клієнта:</b> {selectedLoad.price}</p>
+
+                <div style={{
+                  background: '#eef4fb', padding: '13px',
+                  borderRadius: '10px', margin: '16px 0'
+                }}>
+                  <b>Інформація про замовлення</b>
+                  <p style={{ marginBottom: 0 }}>{selectedLoad.description}</p>
+                </div>
+
+                {accepted.includes(selectedLoad.id) ? (
+                  <p style={{ color: '#16834a' }}>
+                    <CheckCircle size={18} /> Це замовлення вже прийнято.
+                  </p>
+                ) : (
+                  <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
+                    <button
+                      onClick={() => acceptLoad(selectedLoad)}
+                      style={{
+                        flex: 1, padding: '13px',
+                        background: '#16834a', color: 'white',
+                        border: 0, borderRadius: '9px',
+                        fontWeight: 700
+                      }}
+                    >
+                      <CheckCircle size={16} /> Прийняти
+                    </button>
+                    <button
+                      onClick={() => declineLoad(selectedLoad)}
+                      style={{
+                        flex: 1, padding: '13px',
+                        background: '#edf0f4', color: '#263247',
+                        border: 0, borderRadius: '9px',
+                        fontWeight: 700
+                      }}
+                    >
+                      Відхилити
+                    </button>
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
 
           <div className="bottom-grid">
             <div className="info-card">
@@ -182,6 +378,7 @@ export default function App() {
                 </button>
               </div>
             </div>
+
             <div className="info-card">
               <div className="info-icon"><Globe /></div>
               <div>
@@ -193,6 +390,7 @@ export default function App() {
               </div>
             </div>
           </div>
+
           <footer>NORDWAY LOGISTICS 2.0 · НАВЧАЛЬНИЙ СИМУЛЯТОР</footer>
         </div>
       </main>
