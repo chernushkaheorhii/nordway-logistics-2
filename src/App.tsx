@@ -179,7 +179,7 @@ const menu = [
   { name: 'GPS та маршрути', icon: Map },
   { name: 'Фінанси', icon: Wallet },
   { name: 'Навчання', icon: GraduationCap },
-  { name: 'Пошта', icon: Mail },
+  { name: 'Пошта', icon: Mail }
 ]
 
 export default function App() {
@@ -276,7 +276,6 @@ export default function App() {
         </header>
 
         <div className="content">
-
           {active === 'Панель управління' && (
             <>
               <div className="welcome">
@@ -477,9 +476,7 @@ export default function App() {
                     <div className="load-card" key={load.id}>
                       <div className="load-top">
                         <span>{load.id}</span>
-                        <span className="available">
-                          ● Прийнятий
-                        </span>
+                        <span className="available">● Прийнятий</span>
                       </div>
 
                       <div className="route">
@@ -603,7 +600,10 @@ export default function App() {
                 {accepted.includes(selectedLoad.id) ? (
                   <div style={{ color: '#16834a' }}>
                     <CheckCircle size={18} />
-                    <p>Це замовлення вже прийнято та знаходиться в активних перевезеннях.</p>
+                    <p>
+                      Це замовлення вже прийнято та знаходиться
+                      в активних перевезеннях.
+                    </p>
                   </div>
                 ) : (
                   <div
@@ -642,4 +642,13 @@ export default function App() {
                     >
                       Відхилити
                     </button>
-    
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+        </div>
+      </main>
+    </div>
+  )
+}
