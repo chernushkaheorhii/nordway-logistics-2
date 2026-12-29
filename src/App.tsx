@@ -5,7 +5,8 @@ import {
   LayoutDashboard, Truck, Package, Map, Wallet,
   GraduationCap, Mail, Bell, Menu, ArrowUpRight,
   ChevronRight, Globe, CircleDollarSign, X,
-  CheckCircle, MapPin, ArrowLeft, LogOut, Lock, User
+  CheckCircle, MapPin, ArrowLeft, LogOut, Lock, User,
+  Eye, EyeOff
 } from 'lucide-react'
 import { supabase } from './supabase'
 import './style.css'
@@ -70,6 +71,7 @@ export default function App() {
   const [authMode, setAuthMode] = useState<'login' | 'signup'>('login')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [showPassword, setShowPassword] = useState(false)
   const [authMessage, setAuthMessage] = useState('')
   const [authError, setAuthError] = useState('')
   const [authBusy, setAuthBusy] = useState(false)
@@ -84,7 +86,6 @@ export default function App() {
   const [declined, setDeclined] = useState<string[]>([])
   const [statuses, setStatuses] = useState<Record<string, string>>({})
 
-  // Перевірка авторизації
   useEffect(() => {
     let mounted = true
 
@@ -111,7 +112,6 @@ export default function App() {
     }
   }, [])
 
-  // Завантаження особистих даних користувача
   useEffect(() => {
     if (!user) {
       setDataReady(false)
@@ -152,7 +152,6 @@ export default function App() {
     }
   }, [user])
 
-  // Автоматичне збереження в Supabase
   useEffect(() => {
     if (!user || !dataReady) return
 
@@ -177,7 +176,6 @@ export default function App() {
     return () => clearTimeout(timer)
   }, [user, dataReady, accepted, declined, statuses])
 
-  // Реєстрація та вхід
   const handleAuth = async () => {
     setAuthError('')
     setAuthMessage('')
@@ -283,82 +281,97 @@ export default function App() {
   const activeStatus = (id: string) =>
     statuses[id] || 'Очікує завантаження'
 
-  // Екран перевірки сесії
   if (authLoading) {
     return (
       <div style={authPageStyle}>
         <div style={authCardStyle}>
-          <h1>NORDWAY LOGISTICS</h1>
-          Перевіряємо авторизацію...
+          <div style={authLogoStyle}>N</div>
+          <h1 style={authBrandStyle}>NORDWAY</h1>
+          <div style={authSubtitleStyle}>LOGISTICS 2.0</div>
+          <div style={authLoadingStyle}>Перевіряємо авторизацію...</div>
         </div>
       </div>
     )
   }
 
-  // Екран входу та реєстрації
   if (!user) {
     return (
       <div style={authPageStyle}>
         <div style={authCardStyle}>
           <div style={authLogoStyle}>N</div>
 
-          <div style={{ fontSize: 25, fontWeight: 800, letterSpacing: 1 }}>
-            NORDWAY
-          </div>
-
-          <div style={{
-            color: '#64748b',
-            fontSize: 12,
-            letterSpacing: 2,
-            marginBottom: 25,
-          }}>
+          <div style={authBrandStyle}>NORDWAY</div>
+          <div style={authSubtitleStyle}>
             LOGISTICS 2.0 · НАВЧАЛЬНИЙ ЦЕНТР
           </div>
 
-          <h2 style={{ marginBottom: 8 }}>
+          <div style={authDividerStyle} />
+
+          <h2 style={authHeadingStyle}>
             {authMode === 'login'
               ? 'Вхід в акаунт'
               : 'Створення акаунта'}
           </h2>
 
-          <p style={{
-            color: '#64748b',
-            fontSize: 14,
-            marginBottom: 22,
-          }}>
+          <p style={authDescriptionStyle}>
             Ваш особистий простір диспетчера
           </p>
 
-          <label style={authLabelStyle}>
-            Електронна пошта
-          </label>
+          <div style={authFormStyle}>
+            <label style={authLabelStyle}>
+              Електронна пошта
+            </label>
 
-          <input
-            style={authInputStyle}
-            type="email"
-            placeholder="name@example.com"
-            value={email}
-            onChange={e => setEmail(e.target.value)}
-            autoComplete="email"
-          />
+            <div style={authInputWrapStyle}>
+              <User size={19} style={authFieldIconStyle} />
+              <input
+                style={authInputStyle}
+                type="email"
+                placeholder="name@example.com"
+                value={email}
+                onChange={e => setEmail(e.target.value)}
+                autoComplete="email"
+              />
+            </div>
 
-          <label style={authLabelStyle}>Пароль</label>
+            <label style={authLabelStyle}>
+              Пароль
+            </label>
 
-          <input
-            style={authInputStyle}
-            type="password"
-            placeholder="Мінімум 6 символів"
-            value={password}
-            onChange={e => setPassword(e.target.value)}
-            autoComplete={
-              authMode === 'login'
-                ? 'current-password'
-                : 'new-password'
-            }
-            onKeyDown={e => {
-              if (e.key === 'Enter') handleAuth()
-            }}
-          />
+            <div style={authInputWrapStyle}>
+              <Lock size={19} style={authFieldIconStyle} />
+
+              <input
+                style={authPasswordInputStyle}
+                type={showPassword ? 'text' : 'password'}
+                placeholder="Мінімум 6 символів"
+                value={password}
+                onChange={e => setPassword(e.target.value)}
+                autoComplete={
+                  authMode === 'login'
+                    ? 'current-password'
+                    : 'new-password'
+                }
+                onKeyDown={e => {
+                  if (e.key === 'Enter') handleAuth()
+                }}
+              />
+
+              <button
+                type="button"
+                style={authEyeButtonStyle}
+                onClick={() => setShowPassword(prev => !prev)}
+                aria-label={
+                  showPassword ? 'Приховати пароль' : 'Показати пароль'
+                }
+              >
+                {showPassword
+                  ? <EyeOff size={21} />
+                  : <Eye size={21} />
+                }
+              </button>
+            </div>
+          </div>
 
           {authError && (
             <div style={authErrorStyle}>{authError}</div>
@@ -371,7 +384,8 @@ export default function App() {
           <button
             style={{
               ...authButtonStyle,
-              opacity: authBusy ? 0.6 : 1,
+              opacity: authBusy ? 0.65 : 1,
+              cursor: authBusy ? 'wait' : 'pointer',
             }}
             onClick={handleAuth}
             disabled={authBusy}
@@ -379,9 +393,16 @@ export default function App() {
             {authBusy
               ? 'Зачекайте...'
               : authMode === 'login'
-                ? 'Увійти'
-                : 'Створити акаунт'}
+                ? 'УВІЙТИ В СИСТЕМУ'
+                : 'СТВОРИТИ АКАУНТ'}
+            {!authBusy && <ArrowUpRight size={19} />}
           </button>
+
+          <div style={authSwitchDividerStyle}>
+            <span />
+            <small>АБО</small>
+            <span />
+          </div>
 
           <button
             style={authSwitchStyle}
@@ -391,6 +412,7 @@ export default function App() {
               )
               setAuthError('')
               setAuthMessage('')
+              setShowPassword(false)
             }}
           >
             {authMode === 'login'
@@ -398,32 +420,30 @@ export default function App() {
               : 'Вже маєте акаунт? Увійти'}
           </button>
 
-          <div style={{
-            marginTop: 22,
-            fontSize: 12,
-            color: '#94a3b8',
-          }}>
-            <Lock
-              size={13}
-              style={{
-                verticalAlign: 'middle',
-                marginRight: 5,
-              }}
-            />
-            Особисті дані захищені
+          <div style={authSecurityStyle}>
+            <Lock size={14} />
+            <span>Особисті дані захищені</span>
+          </div>
+
+          <div style={authFooterStyle}>
+            NORDWAY LOGISTICS © 2026
           </div>
         </div>
       </div>
     )
   }
 
-  // Завантаження хмарних даних
   if (!dataReady) {
     return (
       <div style={authPageStyle}>
         <div style={authCardStyle}>
-          <h2>NORDWAY LOGISTICS</h2>
-          <p>{saveMessage || 'Завантажуємо ваш особистий простір...'}</p>
+          <div style={authLogoStyle}>N</div>
+          <div style={authBrandStyle}>NORDWAY</div>
+          <div style={authSubtitleStyle}>LOGISTICS 2.0</div>
+
+          <div style={authLoadingStyle}>
+            {saveMessage || 'Завантажуємо ваш особистий простір...'}
+          </div>
 
           {saveMessage.startsWith('Помилка') && (
             <button
@@ -511,7 +531,7 @@ export default function App() {
           <div className="topbar-right">
             <span className="mode-label">НАВЧАЛЬНИЙ РЕЖИМ</span>
 
-            <span style={{ fontSize: 12, color: '#64748b' }}>
+            <span style={{ fontSize: 12, color: '#94a3b8' }}>
               <User
                 size={14}
                 style={{ verticalAlign: 'middle' }}
@@ -535,7 +555,6 @@ export default function App() {
 
         <div className="page-content">
 
-          {/* ГОЛОВНА */}
           {active === 'dashboard' && (
             <>
               <div className="page-heading">
@@ -655,7 +674,6 @@ export default function App() {
             </>
           )}
 
-          {/* БІРЖА ВАНТАЖІВ */}
           {active === 'loads' && !selectedLoad && (
             <>
               <div className="page-heading">
@@ -737,7 +755,6 @@ export default function App() {
             </>
           )}
 
-          {/* АКТИВНІ ПЕРЕВЕЗЕННЯ */}
           {active === 'active' && !selectedLoad && (
             <>
               <div className="page-heading">
@@ -803,7 +820,6 @@ export default function App() {
             </>
           )}
 
-          {/* ДЕТАЛІ ЗАМОВЛЕННЯ */}
           {selectedLoad && (
             <div className="load-detail">
               <button
@@ -906,7 +922,6 @@ export default function App() {
             </div>
           )}
 
-          {/* ІНШІ РОЗДІЛИ */}
           {active === 'carriers' && (
             <div className="page-heading">
               <div>
@@ -972,7 +987,7 @@ export default function App() {
   )
 }
 
-// Стилі авторизації
+// Оновлений преміальний дизайн авторизації
 
 const authPageStyle: CSSProperties = {
   minHeight: '100vh',
@@ -980,89 +995,217 @@ const authPageStyle: CSSProperties = {
   alignItems: 'center',
   justifyContent: 'center',
   padding: 20,
-  background: '#f1f5f9',
+  boxSizing: 'border-box',
+  background: 'radial-gradient(circle at 50% 0%, #1b3c68 0%, #0b1729 48%, #050b14 100%)',
+  color: '#f8fafc',
 }
 
 const authCardStyle: CSSProperties = {
   width: '100%',
-  maxWidth: 420,
-  background: '#ffffff',
-  borderRadius: 18,
-  padding: 30,
-  boxShadow: '0 10px 35px rgba(15, 23, 42, 0.08)',
+  maxWidth: 430,
+  boxSizing: 'border-box',
+  background: 'linear-gradient(145deg, #192d49, #101c30)',
+  border: '1px solid #345071',
+  borderRadius: 23,
+  padding: '30px 28px',
+  boxShadow: '0 25px 75px rgba(0,0,0,0.5)',
   textAlign: 'center',
 }
 
 const authLogoStyle: CSSProperties = {
-  width: 55,
-  height: 55,
+  width: 68,
+  height: 68,
   margin: '0 auto 15px',
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'center',
-  background: '#0f2747',
+  background: 'linear-gradient(135deg, #2095ff, #0752c7)',
   color: '#ffffff',
-  borderRadius: 14,
-  fontSize: 28,
+  borderRadius: 19,
+  fontSize: 36,
+  fontWeight: 900,
+  boxShadow: '0 8px 28px rgba(22,133,255,0.4)',
+}
+
+const authBrandStyle: CSSProperties = {
+  fontSize: 27,
+  fontWeight: 900,
+  letterSpacing: 2,
+  color: '#ffffff',
+}
+
+const authSubtitleStyle: CSSProperties = {
+  color: '#83baff',
+  fontSize: 10,
+  fontWeight: 700,
+  letterSpacing: 2,
+  marginTop: 6,
+}
+
+const authDividerStyle: CSSProperties = {
+  height: 1,
+  background: 'linear-gradient(90deg, transparent, #3d5e83, transparent)',
+  margin: '23px 0',
+}
+
+const authHeadingStyle: CSSProperties = {
+  color: '#ffffff',
+  fontSize: 23,
   fontWeight: 800,
+  margin: '0 0 8px',
+}
+
+const authDescriptionStyle: CSSProperties = {
+  color: '#a9bdd6',
+  fontSize: 14,
+  margin: '0 0 25px',
+}
+
+const authFormStyle: CSSProperties = {
+  textAlign: 'left',
 }
 
 const authLabelStyle: CSSProperties = {
   display: 'block',
   textAlign: 'left',
   fontSize: 13,
-  fontWeight: 600,
-  marginBottom: 7,
-  color: '#334155',
+  fontWeight: 700,
+  marginBottom: 9,
+  color: '#e2edfb',
+}
+
+const authInputWrapStyle: CSSProperties = {
+  position: 'relative',
+  width: '100%',
+  marginBottom: 19,
+}
+
+const authFieldIconStyle: CSSProperties = {
+  position: 'absolute',
+  left: 14,
+  top: '50%',
+  transform: 'translateY(-50%)',
+  color: '#82b7f5',
+  pointerEvents: 'none',
 }
 
 const authInputStyle: CSSProperties = {
   width: '100%',
+  height: 52,
   boxSizing: 'border-box',
-  padding: '13px 14px',
-  border: '1px solid #cbd5e1',
-  borderRadius: 9,
-  marginBottom: 16,
+  padding: '0 14px 0 45px',
+  border: '1px solid #3b5879',
+  borderRadius: 11,
   fontSize: 15,
+  background: '#0b1729',
+  color: '#ffffff',
+  outline: 'none',
+}
+
+const authPasswordInputStyle: CSSProperties = {
+  ...authInputStyle,
+  paddingRight: 52,
+}
+
+const authEyeButtonStyle: CSSProperties = {
+  position: 'absolute',
+  right: 5,
+  top: 0,
+  height: 52,
+  width: 44,
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  border: 'none',
+  background: 'transparent',
+  color: '#8fc2ff',
+  cursor: 'pointer',
 }
 
 const authButtonStyle: CSSProperties = {
   width: '100%',
-  padding: 14,
-  background: '#0f2747',
+  minHeight: 53,
+  padding: '14px 17px',
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  gap: 10,
+  background: 'linear-gradient(135deg, #168cff, #0752c7)',
   color: '#ffffff',
-  border: 'none',
-  borderRadius: 9,
-  fontWeight: 700,
+  border: '1px solid #329cff',
+  borderRadius: 11,
+  fontWeight: 800,
   fontSize: 15,
+  letterSpacing: 0.5,
   cursor: 'pointer',
+  boxShadow: '0 8px 25px rgba(22,133,255,0.3)',
+}
+
+const authSwitchDividerStyle: CSSProperties = {
+  display: 'flex',
+  alignItems: 'center',
+  gap: 12,
+  margin: '22px 0 12px',
+  color: '#7893b3',
 }
 
 const authSwitchStyle: CSSProperties = {
   width: '100%',
-  marginTop: 17,
-  padding: 8,
-  border: 'none',
-  background: 'transparent',
-  color: '#2563eb',
+  marginTop: 4,
+  padding: 11,
+  border: '1px solid #35577e',
+  background: '#172b45',
+  color: '#8fc2ff',
+  borderRadius: 10,
   cursor: 'pointer',
   fontSize: 13,
+  fontWeight: 700,
+}
+
+const authSecurityStyle: CSSProperties = {
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  gap: 7,
+  marginTop: 24,
+  color: '#8da8c6',
+  fontSize: 12,
+}
+
+const authFooterStyle: CSSProperties = {
+  marginTop: 22,
+  paddingTop: 16,
+  borderTop: '1px solid #2b405b',
+  color: '#607c9e',
+  fontSize: 10,
+  letterSpacing: 1.5,
+}
+
+const authLoadingStyle: CSSProperties = {
+  color: '#b9cee8',
+  fontSize: 14,
+  marginTop: 22,
+  lineHeight: 1.6,
 }
 
 const authErrorStyle: CSSProperties = {
-  background: '#fee2e2',
-  color: '#b91c1c',
-  padding: 10,
-  borderRadius: 8,
+  background: '#431c29',
+  border: '1px solid #a83c55',
+  color: '#ffb5c2',
+  padding: 12,
+  borderRadius: 9,
   fontSize: 13,
-  marginBottom: 14,
+  marginBottom: 15,
+  textAlign: 'left',
 }
 
 const authSuccessStyle: CSSProperties = {
-  background: '#dcfce7',
-  color: '#166534',
-  padding: 10,
-  borderRadius: 8,
+  background: '#123b32',
+  border: '1px solid #237d62',
+  color: '#a7f3d0',
+  padding: 12,
+  borderRadius: 9,
   fontSize: 13,
-  marginBottom: 14,
+  marginBottom: 15,
+  textAlign: 'left',
 }
