@@ -4,10 +4,10 @@ import ReactDOM from 'react-dom/client'
 import App from './App'
 import './style.css'
 
-if ('serviceWorker' in navigator && import.meta.env.PROD) {
+if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     navigator.serviceWorker
-      .register(`${import.meta.env.BASE_URL}sw.js`)
+      .register('/nordway-logistics-2/sw.js')
       .catch((error) => {
         console.error('Service Worker registration failed:', error)
       })
