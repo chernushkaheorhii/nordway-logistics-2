@@ -1,12 +1,13 @@
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import {
   LayoutDashboard, Truck, Package, Map, Wallet,
-  GraduationCap, Mail, Settings, Bell, Menu,
-  ArrowUpRight, ChevronRight, TrendingUp, Globe,
-  CircleDollarSign, X, CheckCircle, Clock,
-  MapPin, FileText, ArrowLeft
+  GraduationCap, Mail, Bell, Menu, ArrowUpRight,
+  ChevronRight, Globe, CircleDollarSign, X,
+  CheckCircle, Clock, MapPin, FileText, ArrowLeft,
+  LogOut, Lock, User
 } from 'lucide-react'
+import { supabase } from './supabase'
 import './style.css'
 
 type Load = {
@@ -48,7 +49,24 @@ const navItems = [
   { id: 'mail', label: 'Повідомлення', icon: Mail },
 ]
 
+type SavedData = {
+  accepted?: string[]
+  declined?: string[]
+  statuses?: Record<string, string>
+}
+
 export default function App() {
+  const [user, setUser] = useState<any>(null)
+  const [authLoading, setAuthLoading] = useState(true)
+  const [dataReady, setDataReady] = useState(false)
+  const [authMode, setAuthMode] = useState<'login' | 'signup'>('login')
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [authMessage, setAuthMessage] = useState('')
+  const [authError, setAuthError] = useState('')
+  const [authBusy, setAuthBusy] = useState(false)
+  const [saveMessage, setSaveMessage] = useState('')
+
   const [active, setActive] = useState('dashboard')
   const [market, setMarket] = useState<'EU' | 'US'>('EU')
   const [mobileMenu, setMobileMenu] = useState(false)
@@ -57,8 +75,281 @@ export default function App() {
   const [declined, setDeclined] = useState<string[]>([])
   const [statuses, setStatuses] = useState<Record<string, string>>({})
 
+  // Перевірка сесії користувача
+  useEffect(() => {
+    let mounted = true
+
+    supabase.auth.getSession().then(({ data, error }) => {
+      if (!mounted) return
+
+      if (error) {
+        setAuthError(error.message)
+      }
+
+      setUser(data.session?.user ?? null)
+      setAuthLoading(false)
+    })
+
+    const { data: listener } = supabase.auth.onAuthStateChange(
+      (_event, session) => {
+        if (!mounted) return
+        setUser(session?.user ?? null)
+        setDataReady(false)
+      }
+    )
+
+    return () => {
+      mounted = false
+      listener.subscription.unsubscribe()
+    }
+  }, [])
+
+  // Завантаження особистих даних із хмарної бази
+  useEffect(() => {
+    if (!user) {
+      setDataReady(false)
+      return
+    }
+
+    let cancelled = false
+
+    async function loadUserData() {
+      setSaveMessage('Завантажуємо ваші дані...')
+
+      const { data, error } = await supabase
+        .from('user_data')
+        .select('data')
+        .eq('user_id', user.id)
+        .maybeSingle()
+
+      if (cancelled) return
+
+      if (error) {
+        setSaveMessage('Помилка завантаження: ' + error.message)
+        return
+      }
+
+      const saved = (data?.data || {}) as SavedData
+
+      setAccepted(saved.accepted || [])
+      setDeclined(saved.declined || [])
+      setStatuses(saved.statuses || {})
+      setDataReady(true)
+      setSaveMessage('Дані завантажено')
+    }
+
+    loadUserData()
+
+    return () => {
+      cancelled = true
+    }
+  }, [user])
+
+  // Автоматичне збереження змін у хмарі
+  useEffect(() => {
+    if (!user || !dataReady) return
+
+    setSaveMessage('Збереження...')
+
+    const timer = setTimeout(async () => {
+      const { error } = await supabase
+        .from('user_data')
+        .upsert({
+          user_id: user.id,
+          data: { accepted, declined, statuses },
+          updated_at: new Date().toISOString(),
+        }, { onConflict: 'user_id' })
+
+      if (error) {
+        setSaveMessage('Помилка збереження: ' + error.message)
+      } else {
+        setSaveMessage('Усі зміни збережено')
+      }
+    }, 800)
+
+    return () => clearTimeout(timer)
+  }, [user, dataReady, accepted, declined, statuses])
+
+  const handleAuth = async () => {
+    setAuthError('')
+    setAuthMessage('')
+
+    if (!email.trim() || !password) {
+      setAuthError('Введіть електронну пошту та пароль.')
+      return
+    }
+
+    if (password.length < 6) {
+      setAuthError('Пароль має містити щонайменше 6 символів.')
+      return
+    }
+
+    setAuthBusy(true)
+
+    try {
+      if (authMode === 'signup') {
+        const { data, error } = await supabase.auth.signUp({
+          email: email.trim(),
+          password,
+          options: {
+            emailRedirectTo: window.location.origin + window.location.pathname,
+          },
+        })
+
+        if (error) throw error
+
+        if (!data.session) {
+          setAuthMessage('Реєстрацію створено! Перевірте електронну пошту та підтвердьте адресу, після цього увійдіть.')
+        } else {
+          setAuthMessage('Акаунт створено успішно!')
+        }
+      } else {
+        const { error } = await supabase.auth.signInWithPassword({
+          email: email.trim(),
+          password,
+        })
+
+        if (error) throw error
+      }
+    } catch (error: any) {
+      setAuthError(error.message || 'Не вдалося виконати операцію.')
+    } finally {
+      setAuthBusy(false)
+    }
+  }
+
+  const handleLogout = async () => {
+    const { error } = await supabase.auth.signOut()
+    if (error) {
+      setSaveMessage('Помилка виходу: ' + error.message)
+    } else {
+      setAccepted([])
+      setDeclined([])
+      setStatuses({})
+      setActive('dashboard')
+      setSelectedLoad(null)
+      setSaveMessage('')
+    }
+  }
+
+  if (authLoading) {
+    return (
+      <div style={authPageStyle}>
+        <div style={authCardStyle}>
+          <h1 style={{ marginTop: 0 }}>NORDWAY LOGISTICS</h1>
+          Перевіряємо авторизацію...
+        </div>
+      </div>
+    )
+  }
+
+  if (!user) {
+    return (
+      <div style={authPageStyle}>
+        <div style={authCardStyle}>
+          <div style={authLogoStyle}>N</div>
+          <div style={{ fontSize: 25, fontWeight: 800, letterSpacing: 1 }}>
+            NORDWAY
+          </div>
+          <div style={{ color: '#64748b', fontSize: 12, letterSpacing: 2, marginBottom: 25 }}>
+            LOGISTICS 2.0 · НАВЧАЛЬНИЙ ЦЕНТР
+          </div>
+
+          <h2 style={{ marginBottom: 8 }}>
+            {authMode === 'login' ? 'Вхід в акаунт' : 'Створення акаунта'}
+          </h2>
+          <p style={{ color: '#64748b', fontSize: 14, marginBottom: 22 }}>
+            Ваш особистий простір диспетчера
+          </p>
+
+          <label style={authLabelStyle}>Електронна пошта</label>
+          <input
+            style={authInputStyle}
+            type="email"
+            placeholder="name@example.com"
+            value={email}
+            onChange={e => setEmail(e.target.value)}
+            autoComplete="email"
+          />
+
+          <label style={authLabelStyle}>Пароль</label>
+          <input
+            style={authInputStyle}
+            type="password"
+            placeholder="Мінімум 6 символів"
+            value={password}
+            onChange={e => setPassword(e.target.value)}
+            autoComplete={authMode === 'login' ? 'current-password' : 'new-password'}
+            onKeyDown={e => {
+              if (e.key === 'Enter') handleAuth()
+            }}
+          />
+
+          {authError && (
+            <div style={authErrorStyle}>{authError}</div>
+          )}
+
+          {authMessage && (
+            <div style={authSuccessStyle}>{authMessage}</div>
+          )}
+
+          <button
+            style={{
+              ...authButtonStyle,
+              opacity: authBusy ? 0.6 : 1,
+            }}
+            onClick={handleAuth}
+            disabled={authBusy}
+          >
+            {authBusy
+              ? 'Зачекайте...'
+              : authMode === 'login'
+                ? 'Увійти'
+                : 'Створити акаунт'}
+          </button>
+
+          <button
+            style={authSwitchStyle}
+            onClick={() => {
+              setAuthMode(authMode === 'login' ? 'signup' : 'login')
+              setAuthError('')
+              setAuthMessage('')
+            }}
+          >
+            {authMode === 'login'
+              ? 'Ще не маєте акаунта? Зареєструватися'
+              : 'Вже маєте акаунт? Увійти'}
+          </button>
+
+          <div style={{ marginTop: 22, fontSize: 12, color: '#94a3b8' }}>
+            <Lock size={13} style={{ verticalAlign: 'middle', marginRight: 5 }} />
+            Особисті дані захищені
+          </div>
+        </div>
+      </div>
+    )
+  }
+
+  if (!dataReady) {
+    return (
+      <div style={authPageStyle}>
+        <div style={authCardStyle}>
+          <h2>NORDWAY LOGISTICS</h2>
+          <p>{saveMessage || 'Завантажуємо ваш особистий простір...'}</p>
+          {saveMessage.startsWith('Помилка') && (
+            <button style={authButtonStyle} onClick={() => window.location.reload()}>
+              Спробувати ще раз
+            </button>
+          )}
+        </div>
+      </div>
+    )
+  }
+
   const allLoads = initialLoads
-  const loads = allLoads.filter(l => market === 'EU' ? l.id.startsWith('NW') : l.id.startsWith('US'))
+  const loads = allLoads.filter(l =>
+    market === 'EU' ? l.id.startsWith('NW') : l.id.startsWith('US')
+  )
   const activeLoads = allLoads.filter(l => accepted.includes(l.id))
 
   const acceptLoad = (load: Load) => {
@@ -93,7 +384,9 @@ export default function App() {
             <strong>NORDWAY</strong>
             <small>LOGISTICS 2.0</small>
           </div>
-          <button className="mobile-close" onClick={() => setMobileMenu(false)}><X size={20} /></button>
+          <button className="mobile-close" onClick={() => setMobileMenu(false)}>
+            <X size={20} />
+          </button>
         </div>
 
         <div className="sidebar-label">РОБОЧИЙ ПРОСТІР</div>
@@ -123,17 +416,28 @@ export default function App() {
         <div className="sidebar-bottom">
           <div className="training-badge">
             <GraduationCap size={20} />
-            <div><strong>Навчальний режим</strong><small>Ваш прогрес зберігається в сесії</small></div>
+            <div>
+              <strong>Навчальний режим</strong>
+              <small>{saveMessage || 'Хмарне збереження активне'}</small>
+            </div>
           </div>
         </div>
       </aside>
 
       <main className="main-area">
         <header className="topbar">
-          <button className="menu-toggle" onClick={() => setMobileMenu(!mobileMenu)}><Menu /></button>
+          <button className="menu-toggle" onClick={() => setMobileMenu(!mobileMenu)}>
+            <Menu />
+          </button>
           <div className="topbar-title">NORDWAY <span>LOGISTICS</span></div>
           <div className="topbar-right">
             <span className="mode-label">НАВЧАЛЬНИЙ РЕЖИМ</span>
+            <span style={{ fontSize: 12, color: '#64748b' }}>
+              <User size={14} style={{ verticalAlign: 'middle' }} /> {user.email}
+            </span>
+            <button className="icon-button" title="Вийти з акаунта" onClick={handleLogout}>
+              <LogOut size={19} />
+            </button>
             <button className="icon-button"><Bell size={19} /></button>
           </div>
         </header>
@@ -142,7 +446,11 @@ export default function App() {
           {active === 'dashboard' && (
             <>
               <div className="page-heading">
-                <div><span className="eyebrow">ПАНЕЛЬ КЕРУВАННЯ</span><h1>Вітаємо в NORDWAY</h1><p>Керуйте перевезеннями та розвивайте навички диспетчера.</p></div>
+                <div>
+                  <span className="eyebrow">ПАНЕЛЬ КЕРУВАННЯ</span>
+                  <h1>Вітаємо в NORDWAY</h1>
+                  <p>Керуйте перевезеннями та розвивайте навички диспетчера.</p>
+                </div>
               </div>
               <div className="stats-grid">
                 <div className="stat-card"><span>Баланс компанії</span><strong>€25 000</strong><small><CircleDollarSign size={15} /> Віртуальні кошти</small></div>
@@ -200,87 +508,4 @@ export default function App() {
                 <div className="stat-card"><span>Усього перевезень</span><strong>{activeLoads.length}</strong></div>
                 <div className="stat-card"><span>Очікують завантаження</span><strong>{activeLoads.filter(l => activeStatus(l.id) === 'Очікує завантаження').length}</strong></div>
               </div>
-              {activeLoads.length === 0 ? <div className="empty-state"><Truck size={30} /><h3>Активних перевезень поки немає</h3><p>Прийміть замовлення на біржі вантажів.</p><button className="primary-button" onClick={() => setActive('loads')}>Перейти на біржу</button></div> : (
-                <div className="load-list">
-                  {activeLoads.map(load => (
-                    <button className="active-load-row" key={load.id} onClick={() => openLoad(load)}>
-                      <div className="active-load-icon"><Truck /></div>
-                      <div className="active-load-info"><strong>{load.from} → {load.to}</strong><small>{load.id} · {load.cargo} · {load.weight}</small></div>
-                      <div className="active-load-end"><span className="status-pill">{activeStatus(load.id)}</span><strong>€ / $ {load.price.toLocaleString()}</strong></div>
-                      <ChevronRight />
-                    </button>
-                  ))}
-                </div>
-              )}
-            </>
-          )}
-
-          {active === 'active' && selectedLoad && (
-            <div className="detail-page">
-              <button className="back-button" onClick={() => setSelectedLoad(null)}><ArrowLeft size={17} /> Назад до активних перевезень</button>
-              <div className="page-heading"><div><span className="eyebrow">АКТИВНЕ ЗАМОВЛЕННЯ · {selectedLoad.id}</span><h1>Деталі перевезення</h1><p>Контролюйте виконання замовлення.</p></div><span className="status-pill large">{activeStatus(selectedLoad.id)}</span></div>
-              <div className="detail-card">
-                <h2>Маршрут перевезення</h2>
-                <div className="route-display"><div><MapPin /><small>ЗАВАНТАЖЕННЯ</small><strong>{selectedLoad.from}</strong></div><div className="route-line">→</div><div><MapPin /><small>РОЗВАНТАЖЕННЯ</small><strong>{selectedLoad.to}</strong></div></div>
-                <div className="detail-grid">
-                  <div><small>Номер замовлення</small><strong>{selectedLoad.id}</strong></div>
-                  <div><small>Вантаж</small><strong>{selectedLoad.cargo}</strong></div>
-                  <div><small>Вага</small><strong>{selectedLoad.weight}</strong></div>
-                  <div><small>Тип транспорту</small><strong>{selectedLoad.type}</strong></div>
-                  <div><small>Відстань</small><strong>{selectedLoad.distance}</strong></div>
-                  <div><small>Дедлайн доставки</small><strong>{selectedLoad.deadline}</strong></div>
-                  <div><small>Ставка</small><strong className="price-text">{selectedLoad.price.toLocaleString()} {selectedLoad.id.startsWith('US') ? 'USD' : 'EUR'}</strong></div>
-                </div>
-                <div className="description-box"><FileText size={19} /><div><strong>Інструкції клієнта</strong><p>{selectedLoad.description}</p></div></div>
-              </div>
-              <div className="detail-card">
-                <h2>Керування перевезенням</h2>
-                <p className="helper-text">Змінюйте статус у міру виконання замовлення.</p>
-                <div className="status-actions">
-                  {['Очікує завантаження', 'Завантажено', 'У дорозі', 'Доставлено'].map((status, index) => (
-                    <button key={status} className={`status-action ${activeStatus(selectedLoad.id) === status ? 'current' : ''}`} onClick={() => changeStatus(selectedLoad.id, status)}>
-                      {index === 0 ? <Clock size={17} /> : index === 3 ? <CheckCircle size={17} /> : <Truck size={17} />}
-                      {status}
-                      {activeStatus(selectedLoad.id) === status && <CheckCircle size={16} />}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            </div>
-          )}
-
-          {active !== 'dashboard' && active !== 'loads' && active !== 'active' && (
-            <div className="page-heading"><div><span className="eyebrow">NORDWAY LOGISTICS 2.0</span><h1>{navItems.find(n => n.id === active)?.label}</h1><p>Цей навчальний модуль буде розширено в наступних оновленнях.</p></div></div>
-          )}
-        </div>
-      </main>
-
-      {selectedLoad && active !== 'active' && (
-        <div className="modal-backdrop" onClick={() => setSelectedLoad(null)}>
-          <div className="load-modal" onClick={e => e.stopPropagation()}>
-            <button className="modal-close" onClick={() => setSelectedLoad(null)}><X /></button>
-            <span className="eyebrow">ЗАМОВЛЕННЯ {selectedLoad.id}</span>
-            <h2>{selectedLoad.from} → {selectedLoad.to}</h2>
-            <div className="detail-grid">
-              <div><small>Вантаж</small><strong>{selectedLoad.cargo}</strong></div>
-              <div><small>Вага</small><strong>{selectedLoad.weight}</strong></div>
-              <div><small>Тип транспорту</small><strong>{selectedLoad.type}</strong></div>
-              <div><small>Відстань</small><strong>{selectedLoad.distance}</strong></div>
-              <div><small>Доставка до</small><strong>{selectedLoad.deadline}</strong></div>
-              <div><small>Ставка</small><strong className="price-text">{selectedLoad.price.toLocaleString()}</strong></div>
-            </div>
-            <p>{selectedLoad.description}</p>
-            <div className="modal-actions">
-              <button className="secondary-button" onClick={() => declineLoad(selectedLoad)}>Відхилити</button>
-              <button className="primary-button" onClick={() => acceptLoad(selectedLoad)}>Прийняти замовлення <CheckCircle size={17} /></button>
-            </div>
-          </div>
-        </div>
-      )}
-    </div>
-  )
-}
-
-function ArrowRightIcon() {
-  return <span style={{ padding: '0 5px' }}>→</span>
-}
+              {activeLoads.length === 0 ? <div className="empty-state"><Truck size={30} /><h3>Активних перевезень поки немає</h3><p>Прийміть замовлення на біржі вантажів.</p><button cl
