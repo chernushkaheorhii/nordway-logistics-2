@@ -1924,7 +1924,7 @@ const navigation = [
               gap: 10,
               marginTop: 22
             }}>
-              <button
+                            <button
                 onClick={() => declineLoad(selectedLoad.id)}
                 style={{
                   flex: 1,
@@ -1960,7 +1960,7 @@ const navigation = [
         </div>
       )}
     </div>
-  )  
+  )
 }
 
 export default App
