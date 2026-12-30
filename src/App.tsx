@@ -1212,9 +1212,7 @@ export default function App() {
                     bg: '#f0fdf4'
                   }
                 ].map((stat, index) => {
-                  const Icon = sta
-t.icon
-
+                  const Icon = stat.icon
                   return (
                     <div key={index} style={cardStyle}>
                       <div style={{
