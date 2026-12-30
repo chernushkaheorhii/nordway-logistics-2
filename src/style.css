@@ -1550,3 +1550,94 @@ button {
     width: 100%;
   }
 }
+
+/* ========================================
+   NORDWAY LOGISTICS — адаптація для телефону
+======================================== */
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+  margin: 0;
+  width: 100%;
+}
+
+body {
+  font-family: Inter, Arial, sans-serif;
+  overflow-x: hidden;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+button {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Мобільна адаптація */
+
+@media (max-width: 768px) {
+  .nw-sidebar {
+    position: fixed !important;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: 270px !important;
+    max-width: 85vw;
+    height: 100dvh;
+    z-index: 1000;
+    overflow-y: auto;
+    transition: transform 0.25s ease;
+  }
+
+  .nw-mobile-close {
+    display: flex !important;
+  }
+
+  .nw-main {
+    width: 100% !important;
+    margin-left: 0 !important;
+  }
+
+  .nw-content {
+    padding: 16px !important;
+  }
+
+  .nw-grid {
+    grid-template-columns: 1fr !important;
+  }
+
+  .nw-card {
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+
+  table {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+  }
+}
+
+@media (max-width: 480px) {
+  h1 {
+    font-size: 22px !important;
+  }
+
+  h2 {
+    font-size: 19px !important;
+  }
+
+  button {
+    max-width: 100%;
+  }
+}
