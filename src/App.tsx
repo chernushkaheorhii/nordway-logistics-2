@@ -243,6 +243,7 @@ const navigation = [
   { id: 'training', label: 'Навчання', icon: GraduationCap },
   { id: 'messages', label: 'Повідомлення', icon: Mail }
 ]
+const App = () => {
   const [session, setSession] = useState<any>(null)
   const [authLoading, setAuthLoading] = useState(true)
   const [authMode, setAuthMode] = useState<'login' | 'register'>('login')
@@ -1961,6 +1962,6 @@ const navigation = [
       )}
     </div>
   )
-
+}
 
 export default App
