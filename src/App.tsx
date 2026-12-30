@@ -2,12 +2,45 @@
 import { useEffect, useState } from 'react'
 import type { CSSProperties } from 'react'
 import {
-  LayoutDashboard, Truck, Package, Map, Wallet,
-  GraduationCap, Mail, Bell, Menu, ArrowUpRight,
-  ChevronRight, Globe, CircleDollarSign, X,
-  CheckCircle, MapPin, ArrowLeft, LogOut, Lock, User,
-  Eye, EyeOff, Clock, FileText, Navigation
+  LayoutDashboard,
+  Truck,
+  Package,
+  Map,
+  Wallet,
+  GraduationCap,
+  Mail,
+  Bell,
+  Menu,
+  ArrowUpRight,
+  ChevronRight,
+  Globe,
+  CircleDollarSign,
+  X,
+  CheckCircle,
+  MapPin,
+  ArrowLeft,
+  LogOut,
+  Lock,
+  User,
+  Eye,
+  EyeOff,
+  Clock,
+  FileText,
+  Navigation,
+  Search,
+  Plus,
+  Settings,
+  Users,
+  BookOpen,
+  BarChart3,
+  ShieldCheck,
+  Building2,
+  AlertCircle,
+  RefreshCw,
+  Check,
+  Ban
 } from 'lucide-react'
+
 import { supabase } from './supabase'
 import './style.css'
 
@@ -15,317 +48,271 @@ type Load = {
   id: string
   from: string
   to: string
-  cargo: string
-  weight: string
+  company: string
   price: number
-  type: string
+  currency: string
+  weight: string
+  date: string
   distance: string
-  deadline: string
-  description: string
+  type: string
+  country: string
 }
 
-type SavedData = {
-  accepted?: string[]
-  declined?: string[]
-  statuses?: Record<string, string>
+type Status = 'Очікує' | 'В дорозі' | 'Завантажено' | 'Доставлено'
+
+type UserData = {
+  accepted: string[]
+  declined: string[]
+  statuses: Record<string, Status>
 }
 
-const initialLoads: Load[] = [
-  { id: 'NW-2041', from: 'Варшава 🇵🇱', to: 'Рівне 🇺🇦', cargo: 'Побутова техніка', weight: '18 т', price: 1450, type: 'Тент', distance: '520 км', deadline: '30 грудня', description: 'Палетований вантаж. Завантаження на складі клієнта.' },
-  { id: 'NW-2042', from: 'Берлін 🇩🇪', to: 'Львів 🇺🇦', cargo: 'Електроніка', weight: '12 т', price: 2100, type: 'Тент', distance: '850 км', deadline: '31 грудня', description: 'Крихкий вантаж. Потрібне дбайливе перевезення.' },
-  { id: 'NW-2043', from: 'Прага 🇨🇿', to: 'Київ 🇺🇦', cargo: 'Будівельні матеріали', weight: '20 т', price: 1900, type: 'Тент', distance: '1150 км', deadline: '2 січня', description: 'Палетований вантаж.' },
-  { id: 'NW-2044', from: 'Гданськ 🇵🇱', to: 'Тернопіль 🇺🇦', cargo: 'Продукти', weight: '16 т', price: 1750, type: 'Рефрижератор', distance: '720 км', deadline: '1 січня', description: 'Необхідно підтримувати температурний режим.' },
-  { id: 'NW-2045', from: 'Будапешт 🇭🇺', to: 'Одеса 🇺🇦', cargo: 'Одяг', weight: '10 т', price: 1600, type: 'Тент', distance: '1050 км', deadline: '3 січня', description: 'Текстильна продукція на палетах.' },
-  { id: 'NW-2046', from: 'Відень 🇦🇹', to: 'Житомир 🇺🇦', cargo: 'Меблі', weight: '14 т', price: 1850, type: 'Мега', distance: '980 км', deadline: '2 січня', description: 'Меблі в упаковці. Потрібне акуратне завантаження.' },
-  { id: 'US-3101', from: 'Chicago 🇺🇸', to: 'New York 🇺🇸', cargo: 'Consumer goods', weight: '18 t', price: 2800, type: 'Dry Van', distance: '790 mi', deadline: '30 December', description: 'General freight. Standard delivery.' },
-  { id: 'US-3102', from: 'Dallas 🇺🇸', to: 'Houston 🇺🇸', cargo: 'Electronics', weight: '12 t', price: 1200, type: 'Dry Van', distance: '240 mi', deadline: '31 December', description: 'Electronics on pallets.' },
-  { id: 'US-3103', from: 'Los Angeles 🇺🇸', to: 'Phoenix 🇺🇸', cargo: 'Food products', weight: '16 t', price: 1900, type: 'Reefer', distance: '370 mi', deadline: '1 January', description: 'Temperature-controlled freight.' },
-  { id: 'US-3104', from: 'Miami 🇺🇸', to: 'Atlanta 🇺🇸', cargo: 'Furniture', weight: '14 t', price: 2200, type: 'Dry Van', distance: '660 mi', deadline: '2 January', description: 'Furniture packed on pallets.' },
-  { id: 'US-3105', from: 'Seattle 🇺🇸', to: 'Portland 🇺🇸', cargo: 'Paper products', weight: '20 t', price: 1100, type: 'Dry Van', distance: '175 mi', deadline: '2 January', description: 'Paper products.' },
-  { id: 'US-3106', from: 'Boston 🇺🇸', to: 'Washington 🇺🇸', cargo: 'Medical supplies', weight: '8 t', price: 2400, type: 'Dry Van', distance: '440 mi', deadline: '3 January', description: 'Careful handling required.' },
+const initialData: UserData = {
+  accepted: [],
+  declined: [],
+  statuses: {}
+}
+
+const europeanLoads: Load[] = [
+  {
+    id: 'NW-2041',
+    from: 'Warsaw, Poland',
+    to: 'Berlin, Germany',
+    company: 'Euro Cargo Group',
+    price: 1250,
+    currency: 'EUR',
+    weight: '18 000 kg',
+    date: '30.12.2026',
+    distance: '575 km',
+    type: 'General cargo',
+    country: 'Europe'
+  },
+  {
+    id: 'NW-2042',
+    from: 'Prague, Czechia',
+    to: 'Paris, France',
+    company: 'Global Transport',
+    price: 2100,
+    currency: 'EUR',
+    weight: '21 000 kg',
+    date: '31.12.2026',
+    distance: '885 km',
+    type: 'Pallets',
+    country: 'Europe'
+  },
+  {
+    id: 'NW-2043',
+    from: 'Lviv, Ukraine',
+    to: 'Munich, Germany',
+    company: 'Nord Freight',
+    price: 1850,
+    currency: 'EUR',
+    weight: '20 000 kg',
+    date: '02.01.2027',
+    distance: '1120 km',
+    type: 'General cargo',
+    country: 'Europe'
+  },
+  {
+    id: 'NW-2044',
+    from: 'Budapest, Hungary',
+    to: 'Vienna, Austria',
+    company: 'Central Logistics',
+    price: 780,
+    currency: 'EUR',
+    weight: '12 000 kg',
+    date: '03.01.2027',
+    distance: '243 km',
+    type: 'Pallets',
+    country: 'Europe'
+  },
+  {
+    id: 'NW-2045',
+    from: 'Amsterdam, Netherlands',
+    to: 'Milan, Italy',
+    company: 'Trans Europe',
+    price: 2400,
+    currency: 'EUR',
+    weight: '22 000 kg',
+    date: '04.01.2027',
+    distance: '1050 km',
+    type: 'General cargo',
+    country: 'Europe'
+  },
+  {
+    id: 'NW-2046',
+    from: 'Hamburg, Germany',
+    to: 'Brussels, Belgium',
+    company: 'Fast Road Logistics',
+    price: 950,
+    currency: 'EUR',
+    weight: '15 000 kg',
+    date: '05.01.2027',
+    distance: '490 km',
+    type: 'Refrigerated',
+    country: 'Europe'
+  }
 ]
 
-const navItems = [
-  { id: 'dashboard', label: 'Головна', icon: LayoutDashboard },
-  { id: 'loads', label: 'Біржа вантажів', icon: Package },
-  { id: 'carriers', label: 'Перевізники', icon: Truck },
-  { id: 'active', label: 'Активні перевезення', icon: CheckCircle },
-  { id: 'routes', label: 'GPS та маршрути', icon: Map },
+const americanLoads: Load[] = [
+  {
+    id: 'US-3101',
+    from: 'New York, NY',
+    to: 'Chicago, IL',
+    company: 'American Freight',
+    price: 2800,
+    currency: 'USD',
+    weight: '20 000 kg',
+    date: '30.12.2026',
+    distance: '1270 km',
+    type: 'General cargo',
+    country: 'USA'
+  },
+  {
+    id: 'US-3102',
+    from: 'Los Angeles, CA',
+    to: 'Phoenix, AZ',
+    company: 'West Transport',
+    price: 1450,
+    currency: 'USD',
+    weight: '16 000 kg',
+    date: '31.12.2026',
+    distance: '600 km',
+    type: 'Pallets',
+    country: 'USA'
+  },
+  {
+    id: 'US-3103',
+    from: 'Dallas, TX',
+    to: 'Houston, TX',
+    company: 'Texas Cargo',
+    price: 850,
+    currency: 'USD',
+    weight: '14 000 kg',
+    date: '02.01.2027',
+    distance: '385 km',
+    type: 'General cargo',
+    country: 'USA'
+  },
+  {
+    id: 'US-3104',
+    from: 'Miami, FL',
+    to: 'Atlanta, GA',
+    company: 'Southern Logistics',
+    price: 1900,
+    currency: 'USD',
+    weight: '19 000 kg',
+    date: '03.01.2027',
+    distance: '970 km',
+    type: 'Refrigerated',
+    country: 'USA'
+  },
+  {
+    id: 'US-3105',
+    from: 'Seattle, WA',
+    to: 'Portland, OR',
+    company: 'Pacific Freight',
+    price: 1100,
+    currency: 'USD',
+    weight: '12 000 kg',
+    date: '04.01.2027',
+    distance: '280 km',
+    type: 'Pallets',
+    country: 'USA'
+  },
+  {
+    id: 'US-3106',
+    from: 'Boston, MA',
+    to: 'Washington, DC',
+    company: 'East Coast Cargo',
+    price: 1650,
+    currency: 'USD',
+    weight: '18 000 kg',
+    date: '05.01.2027',
+    distance: '725 km',
+    type: 'General cargo',
+    country: 'USA'
+  }
+]
+
+const navigation = [
+  { id: 'dashboard', label: 'Панель керування', icon: LayoutDashboard },
+  { id: 'loads', label: 'Ринок вантажів', icon: Package },
+  { id: 'transports', label: 'Мої перевезення', icon: Truck },
+  { id: 'routes', label: 'Маршрути', icon: Map },
   { id: 'finance', label: 'Фінанси', icon: Wallet },
   { id: 'training', label: 'Навчання', icon: GraduationCap },
-  { id: 'mail', label: 'Повідомлення', icon: Mail },
+  { id: 'messages', label: 'Повідомлення', icon: Mail }
 ]
-
-const statusesList = [
-  'Очікує завантаження',
-  'Завантажено',
-  'У дорозі',
-  'Доставлено',
-]
-
-const authPageStyle: CSSProperties = {
-  minHeight: '100vh',
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-  padding: '24px 15px',
-  background: 'radial-gradient(circle at 50% 0%, #1b3c68 0%, #0b1729 48%, #050b14 100%)',
-}
-
-const authCardStyle: CSSProperties = {
-  width: '100%',
-  maxWidth: 430,
-  padding: '30px 28px',
-  borderRadius: 23,
-  border: '1px solid #345071',
-  background: 'linear-gradient(145deg, #192d49, #101c30)',
-  boxShadow: '0 25px 70px rgba(0,0,0,.4)',
-  textAlign: 'center',
-}
-
-const authLogoStyle: CSSProperties = {
-  width: 68,
-  height: 68,
-  margin: '0 auto 17px',
-  display: 'grid',
-  placeItems: 'center',
-  borderRadius: 19,
-  background: 'linear-gradient(135deg,#2785ed,#1550a8)',
-  color: '#fff',
-  fontSize: 39,
-  fontWeight: 900,
-}
-
-const authBrandStyle: CSSProperties = {
-  color: '#ffffff',
-  fontSize: 27,
-  fontWeight: 900,
-  letterSpacing: 2,
-  margin: 0,
-}
-
-const authSubtitleStyle: CSSProperties = {
-  color: '#83baff',
-  fontSize: 10,
-  fontWeight: 700,
-  letterSpacing: 2,
-  marginTop: 7,
-}
-
-const authDividerStyle: CSSProperties = {
-  height: 1,
-  background: '#345071',
-  margin: '25px 0',
-}
-
-const authHeadingStyle: CSSProperties = {
-  color: '#4da3ff',
-  fontSize: 23,
-  fontWeight: 800,
-  margin: '0 0 8px',
-}
-
-const authDescriptionStyle: CSSProperties = {
-  color: '#a8bad0',
-  fontSize: 12,
-  margin: '0 0 25px',
-}
-
-const authFormStyle: CSSProperties = {
-  display: 'flex',
-  flexDirection: 'column',
-  textAlign: 'left',
-  gap: 10,
-}
-
-const authLabelStyle: CSSProperties = {
-  color: '#c8d8eb',
-  fontSize: 11,
-  fontWeight: 700,
-  marginTop: 8,
-}
-
-const authInputWrapStyle: CSSProperties = {
-  display: 'flex',
-  alignItems: 'center',
-  position: 'relative',
-  minHeight: 49,
-  borderRadius: 9,
-  border: '1px solid #385474',
-  background: '#0c192b',
-  padding: '0 12px',
-}
-
-const authFieldIconStyle: CSSProperties = {
-  color: '#79b9f5',
-  flexShrink: 0,
-}
-
-const authInputStyle: CSSProperties = {
-  width: '100%',
-  minWidth: 0,
-  border: 0,
-  outline: 0,
-  background: 'transparent',
-  color: '#fff',
-  padding: '13px 10px',
-  fontSize: 13,
-}
-
-const authPasswordInputStyle: CSSProperties = {
-  ...authInputStyle,
-  paddingRight: 5,
-}
-
-const authEyeButtonStyle: CSSProperties = {
-  display: 'grid',
-  placeItems: 'center',
-  flexShrink: 0,
-  border: 0,
-  background: 'transparent',
-  color: '#8dbce9',
-  padding: 7,
-}
-
-const authButtonStyle: CSSProperties = {
-  width: '100%',
-  minHeight: 49,
-  marginTop: 22,
-  border: 0,
-  borderRadius: 9,
-  background: 'linear-gradient(135deg,#2785ed,#1550a8)',
-  color: '#fff',
-  fontSize: 12,
-  fontWeight: 800,
-  letterSpacing: 1,
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-  gap: 9,
-}
-
-const authSwitchDividerStyle: CSSProperties = {
-  display: 'flex',
-  alignItems: 'center',
-  gap: 12,
-  margin: '22px 0',
-  color: '#8299b5',
-}
-
-const authSwitchStyle: CSSProperties = {
-  border: 0,
-  background: 'transparent',
-  color: '#78baff',
-  fontSize: 11,
-  fontWeight: 700,
-  padding: 8,
-}
-
-const authSecurityStyle: CSSProperties = {
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-  gap: 7,
-  color: '#7f9ab8',
-  fontSize: 10,
-  marginTop: 24,
-}
-
-const authFooterStyle: CSSProperties = {
-  color: '#526b89',
-  fontSize: 9,
-  letterSpacing: 1,
-  marginTop: 25,
-}
-
-const authLoadingStyle: CSSProperties = {
-  color: '#a8bad0',
-  fontSize: 12,
-  marginTop: 25,
-  lineHeight: 1.7,
-}
-
-const authErrorStyle: CSSProperties = {
-  background: '#48212a',
-  border: '1px solid #87404c',
-  color: '#ffb5c0',
-  padding: 11,
-  borderRadius: 8,
-  fontSize: 11,
-  textAlign: 'left',
-  marginTop: 15,
-  lineHeight: 1.6,
-}
-
-const authSuccessStyle: CSSProperties = {
-  background: '#12372f',
-  border: '1px solid #276c59',
-  color: '#9be5c9',
-  padding: 11,
-  borderRadius: 8,
-  fontSize: 11,
-  textAlign: 'left',
-  marginTop: 15,
-  lineHeight: 1.6,
-}
 
 export default function App() {
-  const [user, setUser] = useState<any>(null)
+  const [session, setSession] = useState<any>(null)
   const [authLoading, setAuthLoading] = useState(true)
-  const [dataReady, setDataReady] = useState(false)
-
-  const [authMode, setAuthMode] = useState<'login' | 'signup'>('login')
+  const [authMode, setAuthMode] = useState<'login' | 'register'>('login')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [fullName, setFullName] = useState('')
   const [showPassword, setShowPassword] = useState(false)
-  const [authMessage, setAuthMessage] = useState('')
   const [authError, setAuthError] = useState('')
-  const [authBusy, setAuthBusy] = useState(false)
-  const [saveMessage, setSaveMessage] = useState('')
+  const [authMessage, setAuthMessage] = useState('')
+  const [authSubmitting, setAuthSubmitting] = useState(false)
 
-  const [active, setActive] = useState('dashboard')
-  const [market, setMarket] = useState<'EU' | 'US'>('EU')
+  const [activePage, setActivePage] = useState('dashboard')
   const [mobileMenu, setMobileMenu] = useState(false)
-  const [selectedLoad, setSelectedLoad] = useState<Load | null>(null)
+  const [activeMarket, setActiveMarket] = useState<'Europe' | 'USA'>('Europe')
+  const [searchQuery, setSearchQuery] = useState('')
 
   const [accepted, setAccepted] = useState<string[]>([])
   const [declined, setDeclined] = useState<string[]>([])
-  const [statuses, setStatuses] = useState<Record<string, string>>({})
+  const [statuses, setStatuses] = useState<Record<string, Status>>({})
+  const [selectedLoad, setSelectedLoad] = useState<Load | null>(null)
+  const [modalOpen, setModalOpen] = useState(false)
+  const [notificationOpen, setNotificationOpen] = useState(false)
+  const [saving, setSaving] = useState(false)
+  const [dataLoaded, setDataLoaded] = useState(false)
+
+  const user = session?.user
 
   useEffect(() => {
     let mounted = true
 
     supabase.auth.getSession().then(({ data, error }) => {
       if (!mounted) return
-      if (error) setAuthError(error.message)
-      setUser(data.session?.user ?? null)
+
+      if (error) {
+        console.error('Session error:', error.message)
+      }
+
+      setSession(data.session)
       setAuthLoading(false)
     })
 
-    const { data: listener } = supabase.auth.onAuthStateChange(
-      (_event, session) => {
-        if (!mounted) return
-        setUser(session?.user ?? null)
-        setDataReady(false)
-      }
-    )
+    const {
+      data: { subscription }
+    } = supabase.auth.onAuthStateChange((_event, newSession) => {
+      if (!mounted) return
+      setSession(newSession)
+      setAuthLoading(false)
+    })
 
     return () => {
       mounted = false
-      listener.subscription.unsubscribe()
+      subscription.unsubscribe()
     }
   }, [])
 
   useEffect(() => {
     if (!user) {
-      setDataReady(false)
+      setAccepted([])
+      setDeclined([])
+      setStatuses({})
+      setDataLoaded(false)
       return
     }
 
     let cancelled = false
 
-    async function loadUserData() {
-      setSaveMessage('Завантажуємо ваші дані...')
+    const loadUserData = async () => {
+      setDataLoaded(false)
 
       const { data, error } = await supabase
         .from('user_data')
@@ -336,17 +323,15 @@ export default function App() {
       if (cancelled) return
 
       if (error) {
-        setSaveMessage('Помилка завантаження: ' + error.message)
-        return
+        console.error('Loading user data:', error.message)
       }
 
-      const saved = (data?.data || {}) as SavedData
+      const saved = data?.data as UserData | undefined
 
-      setAccepted(saved.accepted || [])
-      setDeclined(saved.declined || [])
-      setStatuses(saved.statuses || {})
-      setDataReady(true)
-      setSaveMessage('Дані завантажено')
+      setAccepted(saved?.accepted ?? [])
+      setDeclined(saved?.declined ?? [])
+      setStatuses(saved?.statuses ?? {})
+      setDataLoaded(true)
     }
 
     loadUserData()
@@ -354,79 +339,88 @@ export default function App() {
     return () => {
       cancelled = true
     }
-  }, [user])
+  }, [user?.id])
 
   useEffect(() => {
-    if (!user || !dataReady) return
+    if (!user || !dataLoaded) return
 
-    const timer = setTimeout(async () => {
-      setSaveMessage('Збереження...')
+    const saveData = async () => {
+      setSaving(true)
 
       const { error } = await supabase
         .from('user_data')
-        .upsert({
-          user_id: user.id,
-          data: { accepted, declined, statuses },
-          updated_at: new Date().toISOString(),
-        }, { onConflict: 'user_id' })
+        .upsert(
+          {
+            user_id: user.id,
+            data: {
+              accepted,
+              declined,
+              statuses
+            },
+            updated_at: new Date().toISOString()
+          },
+          { onConflict: 'user_id' }
+        )
 
       if (error) {
-        setSaveMessage('Помилка збереження: ' + error.message)
-      } else {
-        setSaveMessage('Усі зміни збережено')
+        console.error('Saving user data:', error.message)
       }
-    }, 800)
 
-    return () => clearTimeout(timer)
-  }, [user, dataReady, accepted, declined, statuses])
+      setSaving(false)
+    }
+
+    const timeout = window.setTimeout(saveData, 500)
+
+    return () => window.clearTimeout(timeout)
+  }, [accepted, declined, statuses, user?.id, dataLoaded])
 
   const handleAuth = async () => {
     setAuthError('')
     setAuthMessage('')
 
-    if (!email.trim() || !password) {
-      setAuthError('Введіть електронну пошту та пароль.')
+    if (!email.trim() || !password.trim()) {
+      setAuthError('Заповніть електронну пошту та пароль.')
       return
     }
 
-    if (password.length < 6) {
-      setAuthError('Пароль має містити щонайменше 6 символів.')
+    if (authMode === 'register' && !fullName.trim()) {
+      setAuthError("Введіть своє ім'я.")
       return
     }
 
-    setAuthBusy(true)
+    setAuthSubmitting(true)
 
     try {
-      if (authMode === 'signup') {
+      if (authMode === 'register') {
         const { data, error } = await supabase.auth.signUp({
           email: email.trim(),
           password,
           options: {
-            emailRedirectTo: window.location.origin + window.location.pathname,
-          },
+            data: {
+              full_name: fullName.trim()
+            }
+          }
         })
 
         if (error) throw error
 
         if (!data.session) {
           setAuthMessage(
-            'Реєстрацію створено! Перевірте електронну пошту та підтвердьте адресу, після цього увійдіть.'
+            'Реєстрацію створено. Перевірте пошту та підтвердьте адресу.'
           )
-        } else {
-          setAuthMessage('Акаунт створено успішно!')
         }
       } else {
         const { error } = await supabase.auth.signInWithPassword({
           email: email.trim(),
-          password,
+          password
         })
 
         if (error) throw error
       }
     } catch (error: any) {
-      setAuthError(error.message || 'Не вдалося виконати операцію.')
+      setAuthError(error.message || 'Сталася помилка авторизації.')
     } finally {
-      setAuthBusy(false)
+      setAuthSubmitting(false)
     }
   }
 
@@ -434,768 +428,1541 @@ export default function App() {
     const { error } = await supabase.auth.signOut()
 
     if (error) {
-      setSaveMessage('Помилка виходу: ' + error.message)
-    } else {
-      setAccepted([])
-      setDeclined([])
-      setStatuses({})
-      setActive('dashboard')
-      setSelectedLoad(null)
-      setSaveMessage('')
+      setAuthError(error.message)
     }
+
+    setActivePage('dashboard')
   }
 
-  const allLoads = initialLoads
+  const allLoads = [...europeanLoads, ...americanLoads]
 
-  const loads = allLoads.filter(load =>
-    market === 'EU'
-      ? load.id.startsWith('NW')
-      : load.id.startsWith('US')
-  )
+  const currentLoads =
+    activeMarket === 'Europe' ? europeanLoads : americanLoads
+
+  const filteredLoads = currentLoads.filter(load => {
+    const query = searchQuery.toLowerCase()
+
+    return (
+      load.id.toLowerCase().includes(query) ||
+      load.from.toLowerCase().includes(query) ||
+      load.to.toLowerCase().includes(query) ||
+      load.company.toLowerCase().includes(query)
+    )
+  })
 
   const activeLoads = allLoads.filter(load =>
     accepted.includes(load.id)
   )
 
-  const acceptLoad = (load: Load) => {
-    if (!accepted.includes(load.id)) {
-      setAccepted(prev => [...prev, load.id])
-    }
-    setSelectedLoad(null)
-    setActive('active')
-  }
+  const availableLoads = allLoads.filter(
+    load =>
+      !accepted.includes(load.id) &&
+      !declined.includes(load.id)
+  )
 
-  const declineLoad = (load: Load) => {
-    setDeclined(prev =>
-      prev.includes(load.id) ? prev : [...prev, load.id]
+  const acceptLoad = (id: string) => {
+    setAccepted(prev =>
+      prev.includes(id) ? prev : [...prev, id]
     )
+
+    setDeclined(prev => prev.filter(item => item !== id))
+
+    setStatuses(prev => ({
+      ...prev,
+      [id]: 'Очікує'
+    }))
+
+    setModalOpen(false)
     setSelectedLoad(null)
   }
 
-  const changeStatus = (id: string, status: string) => {
-    setStatuses(prev => ({ ...prev, [id]: status }))
+  const declineLoad = (id: string) => {
+    setDeclined(prev =>
+      prev.includes(id) ? prev : [...prev, id]
+    )
+
+    setAccepted(prev => prev.filter(item => item !== id))
+
+    setModalOpen(false)
+    setSelectedLoad(null)
   }
 
-  const activeStatus = (id: string) =>
-    statuses[id] || 'Очікує завантаження'
+  const updateStatus = (id: string, status: Status) => {
+    setStatuses(prev => ({
+      ...prev,
+      [id]: status
+    }))
+  }
 
   const openLoad = (load: Load) => {
     setSelectedLoad(load)
+    setModalOpen(true)
   }
 
+  const formatMoney = (amount: number, currency: string) =>
+    new Intl.NumberFormat('en-US', {
+      maximumFractionDigits: 0
+    }).format(amount) + ' ' + currency
+
+  const getStatusColor = (status: Status) => {
+    switch (status) {
+      case 'Доставлено':
+        return '#16a34a'
+      case 'В дорозі':
+        return '#2563eb'
+      case 'Завантажено':
+        return '#d97706'
+      default:
+        return '#64748b'
+    }
+  }
+
+  const pageTitle =
+    navigation.find(item => item.id === activePage)?.label ||
+    'Панель керування'
+
+  const cardStyle: CSSProperties = {
+    background: '#ffffff',
+    border: '1px solid #e8edf3',
+    borderRadius: 16,
+    padding: 20
+  }
+
+  const mutedText: CSSProperties = {
+    color: '#64748b',
+    fontSize: 13
+  }
+  
   if (authLoading) {
     return (
-      <div style={authPageStyle}>
-        <div style={authCardStyle}>
-          <div style={authLogoStyle}>N</div>
-          <h1 style={authBrandStyle}>NORDWAY</h1>
-          <div style={authSubtitleStyle}>LOGISTICS 2.0</div>
-          <div style={authLoadingStyle}>Перевіряємо авторизацію...</div>
+      <div style={{
+        minHeight: '100vh',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        background: '#f4f7fb',
+        color: '#17365d'
+      }}>
+        <div style={{ textAlign: 'center' }}>
+          <RefreshCw size={34} className="spin" />
+          <h2>NORDWAY LOGISTICS</h2>
+          <p>Завантаження платформи...</p>
         </div>
       </div>
     )
   }
 
-  if (!user) {
+  if (!session) {
     return (
-      <div style={authPageStyle}>
-        <div style={authCardStyle}>
-          <div style={authLogoStyle}>N</div>
-          <div style={authBrandStyle}>NORDWAY</div>
-          <div style={authSubtitleStyle}>
-            LOGISTICS 2.0 · НАВЧАЛЬНИЙ ЦЕНТР
+      <div style={{
+        minHeight: '100vh',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        padding: 20,
+        background: 'linear-gradient(135deg,#071b35,#123e69)',
+        fontFamily: 'Inter,Arial,sans-serif'
+      }}>
+        <div style={{
+          width: '100%',
+          maxWidth: 440,
+          background: '#fff',
+          borderRadius: 22,
+          padding: 32,
+          boxShadow: '0 25px 70px rgba(0,0,0,.25)'
+        }}>
+          <div style={{ textAlign: 'center', marginBottom: 28 }}>
+            <div style={{
+              width: 64,
+              height: 64,
+              margin: '0 auto 16px',
+              borderRadius: 18,
+              background: '#123e69',
+              color: '#fff',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center'
+            }}>
+              <Truck size={34} />
+            </div>
+            <h1 style={{
+              color: '#123e69',
+              fontSize: 23,
+              margin: 0,
+              letterSpacing: 1
+            }}>
+              NORDWAY LOGISTICS
+            </h1>
+            <p style={{ color: '#64748b', fontSize: 13 }}>
+              Logistics education & management platform
+            </p>
           </div>
 
-          <div style={authDividerStyle} />
+          <div style={{
+            display: 'flex',
+            background: '#f1f5f9',
+            borderRadius: 10,
+            padding: 4,
+            marginBottom: 24
+          }}>
+            <button
+              onClick={() => {
+                setAuthMode('login')
+                setAuthError('')
+                setAuthMessage('')
+              }}
+              style={{
+                flex: 1,
+                padding: 11,
+                border: 0,
+                borderRadius: 8,
+                cursor: 'pointer',
+                background: authMode === 'login' ? '#fff' : 'transparent',
+                color: authMode === 'login' ? '#123e69' : '#64748b',
+                fontWeight: 700
+              }}
+            >
+              Вхід
+            </button>
+            <button
+              onClick={() => {
+                setAuthMode('register')
+                setAuthError('')
+                setAuthMessage('')
+              }}
+              style={{
+                flex: 1,
+                padding: 11,
+                border: 0,
+                borderRadius: 8,
+                cursor: 'pointer',
+                background: authMode === 'register' ? '#fff' : 'transparent',
+                color: authMode === 'register' ? '#123e69' : '#64748b',
+                fontWeight: 700
+              }}
+            >
+              Реєстрація
+            </button>
+          </div>
 
-          <h2 style={authHeadingStyle}>
-            {authMode === 'login' ? 'Вхід в акаунт' : 'Створення акаунта'}
-          </h2>
-
-          <p style={authDescriptionStyle}>
-            Ваш особистий простір диспетчера
-          </p>
-
-          <div style={authFormStyle}>
-            <label style={authLabelStyle}>Електронна пошта</label>
-
-            <div style={authInputWrapStyle}>
-              <User size={19} style={authFieldIconStyle} />
-              <input
-                style={authInputStyle}
-                type="email"
-                placeholder="name@example.com"
-                value={email}
-                onChange={e => setEmail(e.target.value)}
-                autoComplete="email"
-              />
+          {authMode === 'register' && (
+            <div style={{ marginBottom: 16 }}>
+              <label style={mutedText}>Повне ім'я</label>
+              <div style={{ position: 'relative', marginTop: 7 }}>
+                <User size={18} style={{
+                  position: 'absolute',
+                  left: 13,
+                  top: 13,
+                  color: '#94a3b8'
+                }} />
+                <input
+                  value={fullName}
+                  onChange={e => setFullName(e.target.value)}
+                  placeholder="Ваше ім'я"
+                  style={{
+                    width: '100%',
+                    boxSizing: 'border-box',
+                    padding: '13px 13px 13px 42px',
+                    border: '1px solid #dbe3ed',
+                    borderRadius: 9,
+                    outlineColor: '#2563eb'
+                  }}
+                />
+              </div>
             </div>
+          )}
 
-            <label style={authLabelStyle}>Пароль</label>
+          <div style={{ marginBottom: 16 }}>
+            <label style={mutedText}>Електронна пошта</label>
+            <input
+              type="email"
+              value={email}
+              onChange={e => setEmail(e.target.value)}
+              placeholder="name@example.com"
+              autoComplete="email"
+              style={{
+                width: '100%',
+                boxSizing: 'border-box',
+                marginTop: 7,
+                padding: 13,
+                border: '1px solid #dbe3ed',
+                borderRadius: 9,
+                outlineColor: '#2563eb'
+              }}
+            />
+          </div>
 
-            <div style={authInputWrapStyle}>
-              <Lock size={19} style={authFieldIconStyle} />
+          <div style={{ marginBottom: 20 }}>
+            <label style={mutedText}>Пароль</label>
+            <div style={{ position: 'relative', marginTop: 7 }}>
+              <Lock size={18} style={{
+                position: 'absolute',
+                left: 13,
+                top: 13,
+                color: '#94a3b8'
+              }} />
               <input
-                style={authPasswordInputStyle}
                 type={showPassword ? 'text' : 'password'}
-                placeholder="Мінімум 6 символів"
                 value={password}
                 onChange={e => setPassword(e.target.value)}
+                placeholder="Введіть пароль"
                 autoComplete={authMode === 'login' ? 'current-password' : 'new-password'}
                 onKeyDown={e => {
                   if (e.key === 'Enter') handleAuth()
                 }}
+                style={{
+                  width: '100%',
+                  boxSizing: 'border-box',
+                  padding: '13px 43px 13px 42px',
+                  border: '1px solid #dbe3ed',
+                  borderRadius: 9,
+                  outlineColor: '#2563eb'
+                }}
               />
-
               <button
-                type="button"
-                style={authEyeButtonStyle}
-                onClick={() => setShowPassword(prev => !prev)}
-                aria-label={showPassword ? 'Приховати пароль' : 'Показати пароль'}
+                onClick={() => setShowPassword(!showPassword)}
+                style={{
+                  position: 'absolute',
+                  right: 10,
+                  top: 9,
+                  padding: 5,
+                  border: 0,
+                  background: 'transparent',
+                  color: '#64748b',
+                  cursor: 'pointer'
+                }}
               >
-                {showPassword ? <EyeOff size={21} /> : <Eye size={21} />}
+                {showPassword ? <EyeOff size={19} /> : <Eye size={19} />}
               </button>
             </div>
           </div>
 
-          {authError && <div style={authErrorStyle}>{authError}</div>}
-          {authMessage && <div style={authSuccessStyle}>{authMessage}</div>}
+          {authError && (
+            <div style={{
+              padding: 12,
+              borderRadius: 8,
+              background: '#fef2f2',
+              color: '#b91c1c',
+              fontSize: 13,
+              marginBottom: 14
+            }}>
+              <AlertCircle size={15} style={{ verticalAlign: 'middle' }} /> {authError}
+            </div>
+          )}
+
+          {authMessage && (
+            <div style={{
+              padding: 12,
+              borderRadius: 8,
+              background: '#eff6ff',
+              color: '#1d4ed8',
+              fontSize: 13,
+              marginBottom: 14
+            }}>
+              {authMessage}
+            </div>
+          )}
 
           <button
-            style={{
-              ...authButtonStyle,
-              opacity: authBusy ? 0.65 : 1,
-              cursor: authBusy ? 'wait' : 'pointer',
-            }}
             onClick={handleAuth}
-            disabled={authBusy}
+            disabled={authSubmitting}
+            style={{
+              width: '100%',
+              padding: 14,
+              background: authSubmitting ? '#94a3b8' : '#123e69',
+              color: '#fff',
+              border: 0,
+              borderRadius: 9,
+              fontWeight: 700,
+              cursor: authSubmitting ? 'wait' : 'pointer',
+              fontSize: 15
+            }}
           >
-            {authBusy
+            {authSubmitting
               ? 'Зачекайте...'
               : authMode === 'login'
-                ? 'УВІЙТИ В СИСТЕМУ'
-                : 'СТВОРИТИ АКАУНТ'}
-            {!authBusy && <ArrowUpRight size={19} />}
+                ? 'Увійти в платформу'
+                : 'Створити акаунт'}
           </button>
 
-          <div style={authSwitchDividerStyle}>
-            <span style={{ flex: 1, height: 1, background: '#345071' }} />
-            <small>АБО</small>
-            <span style={{ flex: 1, height: 1, background: '#345071' }} />
-          </div>
-
-          <button
-            style={authSwitchStyle}
-            onClick={() => {
-              setAuthMode(authMode === 'login' ? 'signup' : 'login')
-              setAuthError('')
-              setAuthMessage('')
-              setShowPassword(false)
-            }}
-          >
-            {authMode === 'login'
-              ? 'Ще не маєте акаунта? Зареєструватися'
-              : 'Вже маєте акаунт? Увійти'}
-          </button>
-
-          <div style={authSecurityStyle}>
-            <Lock size={14} />
-            <span>Особисті дані захищені</span>
-          </div>
-
-          <div style={authFooterStyle}>NORDWAY LOGISTICS © 2026</div>
-        </div>
-      </div>
-    )
-  }
-
-  if (!dataReady) {
-    return (
-      <div style={authPageStyle}>
-        <div style={authCardStyle}>
-          <div style={authLogoStyle}>N</div>
-          <div style={authBrandStyle}>NORDWAY</div>
-          <div style={authSubtitleStyle}>LOGISTICS 2.0</div>
-
-          <div style={authLoadingStyle}>
-            {saveMessage || 'Завантажуємо ваш особистий простір...'}
-          </div>
-
-          {saveMessage.startsWith('Помилка') && (
-            <button
-              style={authButtonStyle}
-              onClick={() => window.location.reload()}
-            >
-              Спробувати ще раз
-            </button>
-          )}
+          <p style={{
+            textAlign: 'center',
+            fontSize: 11,
+            color: '#94a3b8',
+            marginTop: 24
+          }}>
+            © 2026 NORDWAY LOGISTICS. All rights reserved.
+          </p>
         </div>
       </div>
     )
   }
 
   return (
-    <div className="app-shell">
-      <aside className={`sidebar ${mobileMenu ? 'open' : ''}`}>
-        <div className="brand">
-          <div className="brand-mark">N</div>
+    <div style={{
+      minHeight: '100vh',
+      display: 'flex',
+      background: '#f4f7fb',
+      fontFamily: 'Inter,Arial,sans-serif',
+      color: '#172b45'
+    }}>
+      {mobileMenu && (
+        <div
+          onClick={() => setMobileMenu(false)}
+          style={{
+            position: 'fixed',
+            inset: 0,
+            background: 'rgba(0,0,0,.45)',
+            zIndex: 19
+          }}
+        />
+      )}
+
+      <aside style={{
+        position: 'fixed',
+        zIndex: 20,
+        top: 0,
+        bottom: 0,
+        left: 0,
+        width: 255,
+        background: '#0c2340',
+        color: '#fff',
+        padding: '22px 14px',
+        boxSizing: 'border-box',
+        display: 'flex',
+        flexDirection: 'column',
+        transform: mobileMenu ? 'translateX(0)' : undefined,
+        transition: 'transform .25s ease'
+      }} className="nw-sidebar">
+        <div style={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: 11,
+          padding: '4px 10px 26px'
+        }}>
+          <div style={{
+            width: 42,
+            height: 42,
+            borderRadius: 12,
+            background: '#2563eb',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center'
+          }}>
+            <Truck size={24} />
+          </div>
           <div>
-            <strong>NORDWAY</strong>
-            <small>LOGISTICS 2.0</small>
+            <div style={{
+              fontSize: 15,
+              fontWeight: 800,
+              letterSpacing: .5
+            }}>
+              NORDWAY
+            </div>
+            <div style={{
+              fontSize: 10,
+              color: '#9db2cc',
+              letterSpacing: 1.5
+            }}>
+              LOGISTICS 2.0
+            </div>
           </div>
           <button
-            className="mobile-close"
             onClick={() => setMobileMenu(false)}
+            className="nw-mobile-close"
+            style={{
+              marginLeft: 'auto',
+              color: '#fff',
+              background: 'transparent',
+              border: 0
+            }}
           >
-            <X size={20} />
+            <X size={21} />
           </button>
         </div>
 
-        <div className="sidebar-label">РОБОЧИЙ ПРОСТІР</div>
+        <div style={{
+          padding: '0 10px 10px',
+          color: '#7892b0',
+          fontSize: 10,
+          fontWeight: 700,
+          letterSpacing: 1.5
+        }}>
+          ГОЛОВНЕ МЕНЮ
+        </div>
 
-        <nav>
-          {navItems.map(item => {
+        <nav style={{
+          display: 'flex',
+          flexDirection: 'column',
+          gap: 5
+        }}>
+          {navigation.map(item => {
             const Icon = item.icon
+            const active = activePage === item.id
+
             return (
               <button
                 key={item.id}
-                className={`nav-item ${active === item.id ? 'active' : ''}`}
                 onClick={() => {
-                  setActive(item.id)
-                  setSelectedLoad(null)
+                  setActivePage(item.id)
                   setMobileMenu(false)
                 }}
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 12,
+                  width: '100%',
+                  padding: '12px 13px',
+                  border: 0,
+                  borderRadius: 9,
+                  background: active ? '#24558b' : 'transparent',
+                  color: active ? '#fff' : '#b6c6d9',
+                  cursor: 'pointer',
+                  textAlign: 'left',
+                  fontSize: 13,
+                  fontWeight: active ? 700 : 500
+                }}
               >
-                <Icon size={19} />
-                <span>{item.label}</span>
-                {item.id === 'active' && activeLoads.length > 0 && (
-                  <b className="nav-count">{activeLoads.length}</b>
-                )}
+                <Icon size={18} />
+                <span style={{ flex: 1 }}>{item.label}</span>
+                {active && <ChevronRight size={16} />}
               </button>
             )
           })}
         </nav>
 
-        <div className="sidebar-bottom">
-          <div className="training-badge">
-            <GraduationCap size={20} />
-            <div>
-              <strong>Навчальний режим</strong>
-              <small>{saveMessage || 'Хмарне збереження активне'}</small>
+        <div style={{
+          marginTop: 'auto',
+          padding: 13,
+          background: '#173655',
+          borderRadius: 12
+        }}>
+          <div style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 9,
+            marginBottom: 12
+          }}>
+            <div style={{
+              width: 34,
+              height: 34,
+              borderRadius: '50%',
+              background: '#3b82f6',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center'
+            }}>
+              <User size={18} />
+            </div>
+            <div style={{ minWidth: 0 }}>
+              <div style={{
+                fontSize: 12,
+                fontWeight: 700,
+                overflow: 'hidden',
+                textOverflow: 'ellipsis'
+              }}>
+                {user?.user_metadata?.full_name || 'Користувач'}
+              </div>
+              <div style={{
+                fontSize: 10,
+                color: '#a9bdd3'
+              }}>
+                Особистий кабінет
+              </div>
             </div>
           </div>
+
+          <button
+            onClick={handleLogout}
+            style={{
+              display: 'flex',
+              gap: 8,
+              alignItems: 'center',
+              background: 'transparent',
+              border: 0,
+              color: '#d0ddec',
+              fontSize: 12,
+              cursor: 'pointer'
+            }}
+          >
+            <LogOut size={15} /> Вийти з акаунта
+          </button>
         </div>
       </aside>
 
-      <main className="main-area">
-        <header className="topbar">
-          <button
-            className="menu-toggle"
-            onClick={() => setMobileMenu(!mobileMenu)}
-          >
-            <Menu />
-          </button>
-
-          <div className="topbar-title">
-                        <div>
-              <h1>
-                {selectedLoad
-                  ? 'Деталі вантажу'
-                  : navItems.find(item => item.id === active)?.label || 'Головна'}
-              </h1>
-              <p>NORDWAY LOGISTICS · Робочий простір диспетчера</p>
+      <main className="nw-main" style={{
+        flex: 1,
+        minWidth: 0,
+        marginLeft: 255
+      }}>
+        <header style={{
+          height: 72,
+          background: '#fff',
+          borderBottom: '1px solid #e8edf3',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          padding: '0 28px',
+          position: 'sticky',
+          top: 0,
+          zIndex: 10
+        }}>
+          <div style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 13
+          }}>
+            <button
+              onClick={() => setMobileMenu(true)}
+              className="nw-menu-button"
+              style={{
+                background: 'transparent',
+                border: 0,
+                color: '#123e69',
+                cursor: 'pointer'
+              }}
+            >
+              <Menu size={23} />
+            </button>
+            <div>
+              <h2 style={{
+                margin: 0,
+                fontSize: 19,
+                color: '#17365d'
+              }}>
+                {pageTitle}
+              </h2>
+              <div style={{
+                color: '#94a3b8',
+                fontSize: 11,
+                marginTop: 3
+              }}>
+                NORDWAY LOGISTICS / Workspace
+              </div>
             </div>
           </div>
 
-          <div className="topbar-actions">
-            <div className="save-indicator">
-              <span className="status-dot" />
-              <span>{saveMessage || 'Хмарне збереження'}</span>
-            </div>
-
-            <button className="icon-button" title="Повідомлення">
-              <Bell size={19} />
-            </button>
-
+          <div style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 17
+          }}>
+            <span style={{
+              fontSize: 11,
+              color: saving ? '#d97706' : '#16a34a'
+            }}>
+              {saving ? 'Збереження...' : '● Дані синхронізовано'}
+            </span>
             <button
-              className="icon-button"
-              title="Вийти з акаунта"
-              onClick={handleLogout}
+              onClick={() => setNotificationOpen(!notificationOpen)}
+              style={{
+                position: 'relative',
+                border: 0,
+                background: '#f1f5f9',
+                color: '#475569',
+                borderRadius: 10,
+                width: 39,
+                height: 39,
+                cursor: 'pointer'
+              }}
             >
-              <LogOut size={19} />
+              <Bell size={18} />
+              {activeLoads.length > 0 && (
+                <span style={{
+                  position: 'absolute',
+                  top: 5,
+                  right: 5,
+                  width: 7,
+                  height: 7,
+                  borderRadius: '50%',
+                  background: '#ef4444'
+                }} />
+              )}
             </button>
           </div>
         </header>
 
-        <div className="content-area">
-          {selectedLoad ? (
-            <div className="load-details">
-              <button
-                className="back-button"
-                onClick={() => setSelectedLoad(null)}
-              >
-                <ArrowLeft size={18} />
-                Назад до списку
-              </button>
+        {notificationOpen && (
+          <div style={{
+            position: 'absolute',
+            right: 25,
+            top: 65,
+            width: 270,
+            background: '#fff',
+            border: '1px solid #e2e8f0',
+            borderRadius: 12,
+            padding: 16,
+            zIndex: 30,
+            boxShadow: '0 10px 35px rgba(0,0,0,.12)'
+          }}>
+            <b style={{ fontSize: 14 }}>Сповіщення</b>
+            <p style={{ fontSize: 12, color: '#64748b' }}>
+              Активних перевезень: {activeLoads.length}
+            </p>
+            <p style={{ fontSize: 12, color: '#64748b' }}>
+              Очікують обробки: {availableLoads.length}
+            </p>
+            <button
+              onClick={() => setNotificationOpen(false)}
+              style={{
+                border: 0,
+                background: '#eff6ff',
+                color: '#2563eb',
+                padding: '8px 12px',
+                borderRadius: 7,
+                cursor: 'pointer'
+              }}
+            >
+              Закрити
+            </button>
+          </div>
+        )}
 
-              <div className="section-heading">
+        <div style={{ padding: 28 }}>
+          {activePage === 'dashboard' && (
+            <>
+              <div style={{
+                marginBottom: 25,
+                background: 'linear-gradient(110deg,#12365c,#2563a0)',
+                color: '#fff',
+                padding: 26,
+                borderRadius: 17,
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                gap: 15,
+                flexWrap: 'wrap'
+              }}>
                 <div>
-                  <span className="eyebrow">ВАНТАЖ {selectedLoad.id}</span>
-                  <h2>{selectedLoad.cargo}</h2>
+                  <div style={{
+                    fontSize: 12,
+                    color: '#c5d9f0',
+                    marginBottom: 8
+                  }}>
+                    ВАША РОБОЧА ПАНЕЛЬ
+                  </div>
+                  <h1 style={{
+                    fontSize: 24,
+                    margin: '0 0 8px'
+                  }}>
+                    Вітаємо, {user?.user_metadata?.full_name || 'логіст'}!
+                  </h1>
+                  <p style={{
+                    color: '#d5e4f5',
+                    fontSize: 13,
+                    margin: 0
+                  }}>
+                    Керуйте перевезеннями та розвивайте свої навички.
+                  </p>
                 </div>
-                <span className="load-price">
-                  ${selectedLoad.price.toLocaleString('en-US')}
+                <button
+                  onClick={() => setActivePage('loads')}
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 9,
+                    padding: '12px 17px',
+                    border: 0,
+                    borderRadius: 9,
+                    background: '#fff',
+                    color: '#123e69',
+                    fontWeight: 700,
+                    cursor: 'pointer'
+                  }}
+                >
+                  Знайти вантаж <ArrowUpRight size={17} />
+                </button>
+              </div>
+
+              <div style={{
+                display: 'grid',
+                gridTemplateColumns: 'repeat(auto-fit,minmax(190px,1fr))',
+                gap: 15,
+                marginBottom: 25
+              }}>
+                {[
+                  {
+                    title: 'Активні перевезення',
+                    value: activeLoads.length,
+                    icon: Truck,
+                    color: '#2563eb',
+                    bg: '#eff6ff'
+                  },
+                  {
+                    title: 'Доступні вантажі',
+                    value: availableLoads.length,
+                    icon: Package,
+                    color: '#0891b2',
+                    bg: '#ecfeff'
+                  },
+                  {
+                    title: 'Відхилені заявки',
+                    value: declined.length,
+                    icon: Ban,
+                    color: '#dc2626',
+                    bg: '#fef2f2'
+                  },
+                  {
+                    title: 'Доставлено',
+                    value: activeLoads.filter(
+                      load => statuses[load.id] === 'Доставлено'
+                    ).length,
+                    icon: CheckCircle,
+                    color: '#16a34a',
+                    bg: '#f0fdf4'
+                  }
+                ].map((stat, index) => {
+                  const Icon = sta
+t.icon
+
+                  return (
+                    <div key={index} style={cardStyle}>
+                      <div style={{
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        alignItems: 'center'
+                      }}>
+                        <span style={{ color: '#64748b', fontSize: 12 }}>
+                          {stat.title}
+                        </span>
+                        <div style={{
+                          width: 38,
+                          height: 38,
+                          borderRadius: 10,
+                          background: stat.bg,
+                          color: stat.color,
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center'
+                        }}>
+                          <Icon size={19} />
+                        </div>
+                      </div>
+                      <div style={{
+                        fontSize: 29,
+                        fontWeight: 800,
+                        marginTop: 13,
+                        color: '#17365d'
+                      }}>
+                        {stat.value}
+                      </div>
+                    </div>
+                  )
+                })}
+              </div>
+
+              <div style={{
+                display: 'grid',
+                gridTemplateColumns: 'repeat(auto-fit,minmax(270px,1fr))',
+                gap: 17
+              }}>
+                <div style={cardStyle}>
+                  <h3 style={{ margin: '0 0 18px', fontSize: 15 }}>
+                    Швидкі дії
+                  </h3>
+                  {[
+                    { label: 'Переглянути ринок вантажів', page: 'loads', icon: Package },
+                    { label: 'Мої перевезення', page: 'transports', icon: Truck },
+                    { label: 'Навчальні матеріали', page: 'training', icon: BookOpen },
+                    { label: 'Фінансова статистика', page: 'finance', icon: Wallet }
+                  ].map(action => {
+                    const Icon = action.icon
+                    return (
+                      <button
+                        key={action.page}
+                        onClick={() => setActivePage(action.page)}
+                        style={{
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: 11,
+                          width: '100%',
+                          padding: 12,
+                          marginBottom: 7,
+                          border: '1px solid #edf1f5',
+                          borderRadius: 9,
+                          background: '#fff',
+                          color: '#334155',
+                          textAlign: 'left',
+                          cursor: 'pointer'
+                        }}
+                      >
+                        <Icon size={18} color="#2563eb" />
+                        <span style={{ flex: 1, fontSize: 12 }}>
+                          {action.label}
+                        </span>
+                        <ChevronRight size={16} color="#94a3b8" />
+                      </button>
+                    )
+                  })}
+                </div>
+
+                <div style={cardStyle}>
+                  <h3 style={{ margin: '0 0 18px', fontSize: 15 }}>
+                    Остання активність
+                  </h3>
+                  {activeLoads.length === 0 ? (
+                    <div style={{
+                      textAlign: 'center',
+                      padding: '24px 10px',
+                      color: '#94a3b8'
+                    }}>
+                      <Package size={32} />
+                      <p style={{ fontSize: 12 }}>
+                        Ви ще не прийняли жодного вантажу.
+                      </p>
+                    </div>
+                  ) : (
+                    activeLoads.slice(0, 4).map(load => (
+                      <div key={load.id} style={{
+                        padding: '12px 0',
+                        borderBottom: '1px solid #edf1f5'
+                      }}>
+                        <b style={{ fontSize: 12 }}>{load.id}</b>
+                        <div style={{
+                          fontSize: 12,
+                          color: '#64748b',
+                          marginTop: 5
+                        }}>
+                          {load.from} → {load.to}
+                        </div>
+                      </div>
+                    ))
+                  )}
+                </div>
+              </div>
+            </>
+          )}
+
+          {activePage === 'loads' && (
+            <>
+              <div style={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                flexWrap: 'wrap',
+                gap: 15,
+                marginBottom: 20
+              }}>
+                <div>
+                  <h2 style={{ fontSize: 20, margin: '0 0 6px' }}>
+                    Ринок вантажів
+                  </h2>
+                  <p style={{ margin: 0, fontSize: 12, color: '#64748b' }}>
+                    Доступні пропозиції для логістів
+                  </p>
+                </div>
+                <div style={{
+                  display: 'flex',
+                  gap: 7,
+                  background: '#e9eef5',
+                  padding: 4,
+                  borderRadius: 9
+                }}>
+                  <button
+                    onClick={() => setActiveMarket('Europe')}
+                    style={{
+                      padding: '9px 14px',
+                      border: 0,
+                      borderRadius: 7,
+                      background: activeMarket === 'Europe' ? '#fff' : 'transparent',
+                      color: '#123e69',
+                      cursor: 'pointer'
+                    }}
+                  >
+                    Європа
+                  </button>
+                  <button
+                    onClick={() => setActiveMarket('USA')}
+                    style={{
+                      padding: '9px 14px',
+                      border: 0,
+                      borderRadius: 7,
+                      background: activeMarket === 'USA' ? '#fff' : 'transparent',
+                      color: '#123e69',
+                      cursor: 'pointer'
+                    }}
+                  >
+                    США
+                  </button>
+                </div>
+              </div>
+
+              <div style={{
+                ...cardStyle,
+                marginBottom: 18,
+                display: 'flex',
+                alignItems: 'center',
+                gap: 10
+              }}>
+                <Search size={19} color="#94a3b8" />
+                <input
+                  value={searchQuery}
+                  onChange={e => setSearchQuery(e.target.value)}
+                  placeholder="Пошук за містом, компанією або номером..."
+                  style={{
+                    flex: 1,
+                    minWidth: 0,
+                    border: 0,
+                    outline: 0,
+                    fontSize: 13
+                  }}
+                />
+                <span style={{ color: '#94a3b8', fontSize: 11 }}>
+                  {filteredLoads.length} результатів
                 </span>
               </div>
 
-              <div className="details-card">
-                <div className="route-line">
-                  <div className="route-point">
-                    <MapPin size={22} />
-                    <div>
-                      <small>ЗАВАНТАЖЕННЯ</small>
-                      <h3>{selectedLoad.from}</h3>
-                    </div>
-                  </div>
+              <div style={{
+                display: 'grid',
+                gridTemplateColumns: 'repeat(auto-fit,minmax(270px,1fr))',
+                gap: 16
+              }}>
+                {filteredLoads.map(load => {
+                  const isAccepted = accepted.includes(load.id)
+                  const isDeclined = declined.includes(load.id)
 
-                  <div className="route-arrow">
-                    <ArrowRightIcon />
-                  </div>
-
-                  <div className="route-point">
-                    <MapPin size={22} />
-                    <div>
-                      <small>РОЗВАНТАЖЕННЯ</small>
-                      <h3>{selectedLoad.to}</h3>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="details-grid">
-                  <div>
-                    <small>ВАНТАЖ</small>
-                    <strong>{selectedLoad.cargo}</strong>
-                  </div>
-                  <div>
-                    <small>ВАГА</small>
-                    <strong>{selectedLoad.weight}</strong>
-                  </div>
-                  <div>
-                    <small>ТИП ТРАНСПОРТУ</small>
-                    <strong>{selectedLoad.type}</strong>
-                  </div>
-                  <div>
-                    <small>ВІДСТАНЬ</small>
-                    <strong>{selectedLoad.distance}</strong>
-                  </div>
-                  <div>
-                    <small>ДЕДЛАЙН</small>
-                    <strong>{selectedLoad.deadline}</strong>
-                  </div>
-                  <div>
-                    <small>ОПЛАТА</small>
-                    <strong>${selectedLoad.price.toLocaleString('en-US')}</strong>
-                  </div>
-                </div>
-
-                <div className="description-block">
-                  <h3>Опис вантажу</h3>
-                  <p>{selectedLoad.description}</p>
-                </div>
-
-                <div className="details-actions">
-                  <button
-                    className="primary-button"
-                    onClick={() => acceptLoad(selectedLoad)}
-                    disabled={accepted.includes(selectedLoad.id)}
-                  >
-                    <CheckCircle size={18} />
-                    {accepted.includes(selectedLoad.id)
-                      ? 'Вже прийнято'
-                      : 'Прийняти замовлення'}
-                  </button>
-
-                  <button
-                    className="secondary-button"
-                    onClick={() => declineLoad(selectedLoad)}
-                  >
-                    <X size={18} />
-                    Відмовитися
-                  </button>
-                </div>
-              </div>
-            </div>
-          ) : active === 'dashboard' ? (
-            <>
-              <div className="welcome-section">
-                <div>
-                  <span className="eyebrow">ПАНЕЛЬ ДИСПЕТЧЕРА</span>
-                  <h2>Вітаємо в NORDWAY!</h2>
-                  <p>Керуйте перевезеннями та відстежуйте робочі показники.</p>
-                </div>
-                <div className="welcome-icon">
-                  <Navigation size={34} />
-                </div>
-              </div>
-
-              <div className="stats-grid">
-                <div className="stat-card">
-                  <div className="stat-icon blue">
-                    <Package size={21} />
-                  </div>
-                  <div>
-                    <small>Доступні вантажі</small>
-                    <strong>{loads.length}</strong>
-                  </div>
-                </div>
-
-                <div className="stat-card">
-                  <div className="stat-icon green">
-                    <Truck size={21} />
-                  </div>
-                  <div>
-                    <small>Активні перевезення</small>
-                    <strong>{activeLoads.length}</strong>
-                  </div>
-                </div>
-
-                <div className="stat-card">
-                  <div className="stat-icon purple">
-                    <CheckCircle size={21} />
-                  </div>
-                  <div>
-                    <small>Виконані доставки</small>
-                    <strong>
-                      {activeLoads.filter(
-                        load => activeStatus(load.id) === 'Доставлено'
-                      ).length}
-                    </strong>
-                  </div>
-                </div>
-
-                <div className="stat-card">
-                  <div className="stat-icon orange">
-                    <CircleDollarSign size={21} />
-                  </div>
-                  <div>
-                    <small>Сума прийнятих вантажів</small>
-                    <strong>
-                      ${activeLoads.reduce((sum, load) => sum + load.price, 0).toLocaleString('en-US')}
-                    </strong>
-                  </div>
-                </div>
-              </div>
-
-              <div className="dashboard-grid">
-                <div className="panel">
-                  <div className="section-heading">
-                    <div>
-                      <h2>Швидкий доступ</h2>
-                      <p>Основні інструменти диспетчера</p>
-                    </div>
-                  </div>
-
-                  <div className="quick-actions">
-                    <button onClick={() => setActive('loads')}>
-                      <Package size={21} />
-                      <span>
-                        <strong>Біржа вантажів</strong>
-                        <small>Переглянути замовлення</small>
-                      </span>
-                      <ChevronRight size={18} />
-                    </button>
-
-                    <button onClick={() => setActive('active')}>
-                      <Truck size={21} />
-                      <span>
-                        <strong>Мої перевезення</strong>
-                        <small>Керувати активними рейсами</small>
-                      </span>
-                      <ChevronRight size={18} />
-                    </button>
-
-                    <button onClick={() => setActive('training')}>
-                      <GraduationCap size={21} />
-                      <span>
-                        <strong>Навчання</strong>
-                        <small>Розвивати навички диспетчера</small>
-                      </span>
-                      <ChevronRight size={18} />
-                    </button>
-                  </div>
-                </div>
-
-                <div className="panel">
-                  <div className="section-heading">
-                    <div>
-                      <h2>Ваш профіль</h2>
-                      <p>Інформація облікового запису</p>
-                    </div>
-                    <User size={22} />
-                  </div>
-
-                  <div className="profile-info">
-                    <div className="profile-avatar">
-                      <User size={25} />
-                    </div>
-                    <div>
-                      <strong>Диспетчер NORDWAY</strong>
-                      <small>{user.email}</small>
-                    </div>
-                  </div>
-
-                  <div className="profile-status">
-                    <CheckCircle size={17} />
-                    Акаунт авторизовано
-                  </div>
-                </div>
-              </div>
-
-              <div className="panel">
-                <div className="section-heading">
-                  <div>
-                    <h2>Ваші активні перевезення</h2>
-                    <p>Останні прийняті замовлення</p>
-                  </div>
-                  <button
-                    className="text-button"
-                    onClick={() => setActive('active')}
-                  >
-                    Усі перевезення <ChevronRight size={16} />
-                  </button>
-                </div>
-
-                {activeLoads.length === 0 ? (
-                  <div className="empty-state">
-                    <Package size={30} />
-                    <h3>Поки немає активних перевезень</h3>
-                    <p>Перейдіть на біржу та прийміть перше замовлення.</p>
-                    <button
-                      className="primary-button"
-                      onClick={() => setActive('loads')}
-                    >
-                      Відкрити біржу
-                    </button>
-                  </div>
-                ) : (
-                  <div className="active-list">
-                    {activeLoads.slice(0, 4).map(load => (
-                      <div className="active-row" key={load.id}>
-                        <div>
-                          <strong>{load.from} → {load.to}</strong>
-                          <small>{load.id} · {load.cargo}</small>
-                        </div>
-                        <span className="status-label">
-                          {activeStatus(load.id)}
+                  return (
+                    <div key={load.id} style={{
+                      ...cardStyle,
+                      border: isAccepted
+                        ? '1px solid #86efac'
+                        : isDeclined
+                          ? '1px solid #fecaca'
+                          : '1px solid #e8edf3'
+                    }}>
+                      <div style={{
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        marginBottom: 16
+                      }}>
+                        <b style={{ fontSize: 11 }}>{load.id}</b>
+                        <span style={{
+                          fontSize: 10,
+                          padding: '5px 9px',
+                          borderRadius: 20,
+                          background: isAccepted ? '#dcfce7' : isDeclined ? '#fee2e2' : '#eff6ff',
+                          color: isAccepted ? '#15803d' : isDeclined ? '#b91c1c' : '#2563eb'
+                        }}>
+                          {isAccepted ? 'Прийнято' : isDeclined ? 'Відхилено' : 'Доступний'}
                         </span>
+                      </div>
+
+                      <div style={{ fontSize: 12, color: '#64748b' }}>
+                        {load.company}
+                      </div>
+
+                      <h3 style={{
+                        fontSize: 15,
+                        color: '#17365d',
+                        margin: '10px 0'
+                      }}>
+                        {load.from}
+                        <div style={{ color: '#2563eb', margin: '8px 0' }}>
+                          ↓
+                        </div>
+                        {load.to}
+                      </h3>
+
+                      <div style={{
+                        display: 'grid',
+                        gridTemplateColumns: '1fr 1fr',
+                        gap: 10,
+                        padding: '13px 0',
+                        borderTop: '1px solid #edf1f5',
+                        borderBottom: '1px solid #edf1f5'
+                      }}>
+                        <div>
+                          <div style={mutedText}>Відстань</div>
+                          <b style={{ fontSize: 12 }}>{load.distance}</b>
+                        </div>
+                        <div>
+                          <div style={mutedText}>Вага</div>
+                          <b style={{ fontSize: 12 }}>{load.weight}</b>
+                        </div>
+                        <div>
+                          <div style={mutedText}>Тип вантажу</div>
+                          <b style={{ fontSize: 12 }}>{load.type}</b>
+                        </div>
+                        <div>
+                          <div style={mutedText}>Дата</div>
+                          <b style={{ fontSize: 12 }}>{load.date}</b>
+                        </div>
+                      </div>
+
+                      <div style={{
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        alignItems: 'center',
+                        marginTop: 15
+                      }}>
+                        <div>
+                          <div style={mutedText}>Оплата</div>
+                          <div style={{
+                            fontSize: 19,
+                            fontWeight: 800,
+                            color: '#15803d'
+                          }}>
+                            {formatMoney(load.price, load.currency)}
+                          </div>
+                        </div>
                         <button
-                          className="small-action"
-                          onClick={() => setActive('active')}
+                          onClick={() => openLoad(load)}
+                          style={{
+                            background: '#123e69',
+                            color: '#fff',
+                            border: 0,
+                            borderRadius: 8,
+                            padding: '10px 14px',
+                            cursor: 'pointer'
+                          }}
                         >
-                          Деталі <ChevronRight size={16} />
+                          Детальніше
                         </button>
                       </div>
-                    ))}
-                  </div>
-                )}
+                    </div>
+                  )
+                })}
               </div>
-            </>
-          ) : active === 'loads' ? (
-            <>
-              <div className="section-heading">
-                <div>
-                  <span className="eyebrow">ТРАНСПОРТНА БІРЖА</span>
-                  <h2>Доступні вантажі</h2>
-                  <p>Обирайте замовлення для перевезення.</p>
+
+              {filteredLoads.length === 0 && (
+                <div style={{
+                  ...cardStyle,
+                  textAlign: 'center',
+                  padding: 35
+                }}>
+                  Вантажів не знайдено.
                 </div>
-              </div>
+              )}
+            </>
+          )}
+          
+          {activePage === 'transports' && (
+            <>
+              <h2 style={{ fontSize: 20 }}>Мої перевезення</h2>
+              <p style={mutedText}>
+                Керуйте прийнятими замовленнями та змінюйте їхні статуси.
+              </p>
 
-              <div className="market-switch">
-                <button
-                  className={market === 'EU' ? 'selected' : ''}
-                  onClick={() => setMarket('EU')}
-                >
-                  <Globe size={17} /> Європа
-                </button>
-                <button
-                  className={market === 'US' ? 'selected' : ''}
-                  onClick={() => setMarket('US')}
-                >
-                  <Globe size={17} /> США
-                </button>
-              </div>
-
-              <div className="loads-grid">
-                {loads.filter(load =>
-                  !accepted.includes(load.id) &&
-                  !declined.includes(load.id)
-                ).map(load => (
-                  <div className="load-card" key={load.id}>
-                    <div className="load-card-top">
-                      <span>{load.id}</span>
-                      <strong>${load.price.toLocaleString('en-US')}</strong>
+              {activeLoads.length === 0 ? (
+                <div style={{ ...cardStyle, textAlign: 'center', padding: 40 }}>
+                  <Truck size={35} color="#94a3b8" />
+                  <h3>Поки немає перевезень</h3>
+                  <p style={mutedText}>Знайдіть вантаж на ринку.</p>
+                  <button
+                    onClick={() => setActivePage('loads')}
+                    style={{
+                      background: '#123e69',
+                      color: '#fff',
+                      padding: 12,
+                      border: 0,
+                      borderRadius: 8,
+                      cursor: 'pointer'
+                    }}
+                  >
+                    Перейти до вантажів
+                  </button>
+                </div>
+              ) : activeLoads.map(load => (
+                <div key={load.id} style={{
+                  ...cardStyle,
+                  marginBottom: 14
+                }}>
+                  <div style={{
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    flexWrap: 'wrap',
+                    gap: 12
+                  }}>
+                    <div>
+                      <b>{load.id}</b>
+                      <p style={{ fontSize: 13 }}>
+                        {load.from} → {load.to}
+                      </p>
+                      <span style={mutedText}>{load.company}</span>
                     </div>
+                    <b style={{ color: '#15803d' }}>
+                      {formatMoney(load.price, load.currency)}
+                    </b>
+                  </div>
 
-                    <div className="load-route">
-                      <div>
-                        <MapPin size={17} />
-                        <strong>{load.from}</strong>
-                      </div>
-                      <div className="route-connector" />
-                      <div>
-                        <MapPin size={17} />
-                        <strong>{load.to}</strong>
-                      </div>
-                    </div>
-
-                    <div className="load-card-info">
-                      <span><Package size={15} /> {load.cargo}</span>
-                      <span><Truck size={15} /> {load.weight}</span>
-                      <span><Navigation size={15} /> {load.distance}</span>
-                      <span><Clock size={15} /> {load.deadline}</span>
-                    </div>
-
-                    <button
-                      className="primary-button full-button"
-                      onClick={() => openLoad(load)}
+                  <div style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 12,
+                    flexWrap: 'wrap',
+                    marginTop: 18
+                  }}>
+                    <span style={mutedText}>Статус:</span>
+                    <select
+                      value={statuses[load.id] || 'Очікує'}
+                      onChange={e =>
+                        updateStatus(load.id, e.target.value as Status)
+                      }
+                      style={{
+                        padding: 10,
+                        borderRadius: 8,
+                        border: '1px solid #dbe3ed',
+                        color: getStatusColor(statuses[load.id] || 'Очікує')
+                      }}
                     >
-                      Переглянути замовлення
-                      <ArrowUpRight size={17} />
+                      <option value="Очікує">Очікує</option>
+                      <option value="Завантажено">Завантажено</option>
+                      <option value="В дорозі">В дорозі</option>
+                      <option value="Доставлено">Доставлено</option>
+                    </select>
+                    <button
+                      onClick={() => openLoad(load)}
+                      style={{
+                        padding: 10,
+                        border: '1px solid #dbe3ed',
+                        background: '#fff',
+                        borderRadius: 8,
+                        cursor: 'pointer'
+                      }}
+                    >
+                      Деталі
                     </button>
+                  </div>
+                </div>
+              ))}
+            </>
+          )}
+
+          {activePage === 'routes' && (
+            <>
+              <h2>Маршрути</h2>
+              <div style={{
+                ...cardStyle,
+                marginTop: 18
+              }}>
+                <Map size={35} color="#2563eb" />
+                <h3>Ваші логістичні маршрути</h3>
+                {activeLoads.length === 0 ? (
+                  <p style={mutedText}>Маршрути з'являться після прийняття вантажів.</p>
+                ) : activeLoads.map(load => (
+                  <div key={load.id} style={{
+                    padding: 15,
+                    marginTop: 10,
+                    background: '#f8fafc',
+                    borderRadius: 9
+                  }}>
+                    <b>{load.id}</b>
+                    <p style={{ fontSize: 13 }}>
+                      <MapPin size={14} /> {load.from} → {load.to}
+                    </p>
+                    <span style={mutedText}>
+                      {load.distance} · {load.country}
+                    </span>
                   </div>
                 ))}
               </div>
-
-              {loads.filter(load =>
-                !accepted.includes(load.id) &&
-                !declined.includes(load.id)
-              ).length === 0 && (
-                <div className="empty-state">
-                  <Package size={30} />
-                  <h3>Немає доступних вантажів</h3>
-                  <p>Ви переглянули всі замовлення в цьому розділі.</p>
-                </div>
-              )}
             </>
-          ) : active === 'active' ? (
+          )}
+
+          {activePage === 'finance' && (
             <>
-              <div className="section-heading">
-                <div>
-                  <span className="eyebrow">КОНТРОЛЬ ПЕРЕВЕЗЕНЬ</span>
-                  <h2>Активні перевезення</h2>
-                  <p>Оновлюйте статус кожного замовлення.</p>
+              <h2>Фінанси</h2>
+              <div style={{
+                display: 'grid',
+                gridTemplateColumns: 'repeat(auto-fit,minmax(190px,1fr))',
+                gap: 15,
+                marginTop: 20
+              }}>
+                <div style={cardStyle}>
+                  <CircleDollarSign color="#16a34a" size={25} />
+                  <p style={mutedText}>Загальна вартість замовлень</p>
+                  <h2>
+                    {formatMoney(
+                      activeLoads.reduce((sum, load) => sum + load.price, 0),
+                      'EUR*'
+                    )}
+                  </h2>
+                  <small style={mutedText}>
+                    Суми в різних валютах не конвертовані.
+                  </small>
+                </div>
+                <div style={cardStyle}>
+                  <CheckCircle color="#2563eb" size={25} />
+                  <p style={mutedText}>Доставлено замовлень</p>
+                  <h2>
+                    {activeLoads.filter(
+                      load => statuses[load.id] === 'Доставлено'
+                    ).length}
+                  </h2>
                 </div>
               </div>
 
-              {activeLoads.length === 0 ? (
-                <div className="empty-state">
-                  <Truck size={32} />
-                  <h3>Активних перевезень поки немає</h3>
-                  <p>Прийміть замовлення на біржі, щоб воно з'явилося тут.</p>
-                  <button
-                    className="primary-button"
-                    onClick={() => setActive('loads')}
-                  >
-                    Перейти на біржу
-                  </button>
-                </div>
-              ) : (
-                <div className="active-list">
-                  {activeLoads.map(load => (
-                    <div className="active-card" key={load.id}>
-                      <div className="active-card-heading">
-                        <div>
-                          <span className="eyebrow">{load.id}</span>
-                          <h3>{load.from} → {load.to}</h3>
-                          <p>{load.cargo} · {load.weight}</p>
-                        </div>
-                        <strong>${load.price.toLocaleString('en-US')}</strong>
-                      </div>
-
-                      <div className="status-control">
-                        <label htmlFor={`status-${load.id}`}>
-                          Статус перевезення
-                        </label>
-                        <select
-                          id={`status-${load.id}`}
-                          value={activeStatus(load.id)}
-                          onChange={e => changeStatus(load.id, e.target.value)}
-                        >
-                          {statusesList.map(status => (
-                            <option key={status} value={status}>
-                              {status}
-                            </option>
-                          ))}
-                        </select>
-                      </div>
-
-                      <div className="active-card-actions">
-                        <button
-                          className="secondary-button"
-                          onClick={() => openLoad(load)}
-                        >
-                          <FileText size={17} />
-                          Деталі вантажу
-                        </button>
-                      </div>
+              <div style={{ ...cardStyle, marginTop: 18 }}>
+                <h3>Фінансова історія</h3>
+                {activeLoads.length === 0 ? (
+                  <p style={mutedText}>Даних поки немає.</p>
+                ) : activeLoads.map(load => (
+                  <div key={load.id} style={{
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    gap: 10,
+                    padding: '13px 0',
+                    borderBottom: '1px solid #edf1f5'
+                  }}>
+                    <div>
+                      <b style={{ fontSize: 13 }}>{load.id}</b>
+                      <div style={mutedText}>{load.from} → {load.to}</div>
                     </div>
-                  ))}
-                </div>
-              )}
+                    <b style={{ color: '#15803d' }}>
+                      {formatMoney(load.price, load.currency)}
+                    </b>
+                  </div>
+                ))}
+              </div>
             </>
-          ) : (
-            <PlaceholderPage
-              title={navItems.find(item => item.id === active)?.label || 'Розділ'}
-              description="Цей модуль буде доданий у наступному етапі розробки NORDWAY LOGISTICS 2.0."
-              icon={
-                active === 'carriers' ? <Truck size={34} /> :
-                active === 'routes' ? <Map size={34} /> :
-                active === 'finance' ? <Wallet size={34} /> :
-                active === 'training' ? <GraduationCap size={34} /> :
-                <Mail size={34} />
-              }
-              onBack={() => setActive('dashboard')}
-            />
           )}
+
+          {activePage === 'training' && (
+            <>
+              <h2>Навчальний центр</h2>
+              <p style={mutedText}>
+                Розвивайте професійні навички у міжнародній логістиці.
+              </p>
+
+              <div style={{
+                display: 'grid',
+                gridTemplateColumns: 'repeat(auto-fit,minmax(240px,1fr))',
+                gap: 16,
+                marginTop: 20
+              }}>
+                {[
+                  {
+                    title: 'Основи міжнародної логістики',
+                    description: 'Основні процеси, документи та учасники перевезень.',
+                    level: 'Початковий',
+                    icon: BookOpen
+                  },
+                  {
+                    title: 'Робота з вантажами',
+                    description: 'Пошук замовлень, переговори та організація доставки.',
+                    level: 'Середній',
+                    icon: Package
+                  },
+                  {
+                    title: 'Маршрути Європи',
+                    description: 'Міжнародні напрямки та планування перевезень.',
+                    level: 'Професійний',
+                    icon: Globe
+                  },
+                  {
+                    title: 'Фінанси логістики',
+                    description: 'Розрахунок ставок, витрат та прибутковості.',
+                    level: 'Середній',
+                    icon: Wallet
+                  }
+                ].map((course, index) => {
+                  const Icon = course.icon
+                  return (
+                    <div key={index} style={cardStyle}>
+                      <div style={{
+                        width: 43,
+                        height: 43,
+                        background: '#eff6ff',
+                        color: '#2563eb',
+                        borderRadius: 10,
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center'
+                      }}>
+                        <Icon size={22} />
+                      </div>
+                      <h3 style={{ fontSize: 15 }}>{course.title}</h3>
+                      <p style={{
+                        color: '#64748b',
+                        fontSize: 12,
+                        lineHeight: 1.6
+                      }}>
+                        {course.description}
+                      </p>
+                      <span style={{
+                        color: '#2563eb',
+                        fontSize: 11,
+                        fontWeight: 700
+                      }}>
+                        {course.level}
+                      </span>
+                    </div>
+                  )
+                })}
+              </div>
+            </>
+          )}
+
+          {activePage === 'messages' && (
+            <div style={{
+              ...cardStyle,
+              textAlign: 'center',
+              padding: 45
+            }}>
+              <Mail size={36} color="#2563eb" />
+              <h3>Повідомлення</h3>
+              <p style={mutedText}>
+                Центр комунікації платформи.
+              </p>
+              <span style={mutedText}>
+                Повідомлень поки немає.
+              </span>
+            </div>
+          )}
+
+          {activePage !== 'dashboard' &&
+            activePage !== 'loads' &&
+            activePage !== 'transports' &&
+            activePage !== 'routes' &&
+            activePage !== 'finance' &&
+            activePage !== 'training' &&
+            activePage !== 'messages' && (
+              <div style={cardStyle}>
+                <h3>Розділ</h3>
+                <p style={mutedText}>Сторінка завантажується.</p>
+              </div>
+            )}
         </div>
+
+        <footer style={{
+          padding: '20px 28px',
+          borderTop: '1px solid #e8edf3',
+          color: '#94a3b8',
+          fontSize: 11,
+          background: '#fff'
+        }}>
+          © 2026 NORDWAY LOGISTICS 2.0
+        </footer>
       </main>
 
-      {mobileMenu && (
+      {modalOpen && selectedLoad && (
         <div
-          className="mobile-overlay"
-          onClick={() => setMobileMenu(false)}
-        />
+          onClick={() => setModalOpen(false)}
+          style={{
+            position: 'fixed',
+            inset: 0,
+            zIndex: 100,
+            background: 'rgba(10,25,45,.6)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: 15
+          }}
+        >
+          <div
+            onClick={e => e.stopPropagation()}
+            style={{
+              background: '#fff',
+              borderRadius: 17,
+              padding: 25,
+              width: '100%',
+              maxWidth: 480,
+              maxHeight: '90vh',
+              overflowY: 'auto'
+            }}
+          >
+            <div style={{
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center'
+            }}>
+              <h2 style={{ fontSize: 19 }}>Деталі вантажу</h2>
+              <button
+                onClick={() => setModalOpen(false)}
+                style={{
+                  border: 0,
+                  background: '#f1f5f9',
+                  borderRadius: 8,
+                  padding: 7,
+                  cursor: 'pointer'
+                }}
+              >
+                <X size={19} />
+              </button>
+            </div>
+
+            <div style={{
+              background: '#f8fafc',
+              borderRadius: 10,
+              padding: 16,
+              margin: '12px 0'
+            }}>
+              <b>{selectedLoad.id}</b>
+              <p style={{ fontSize: 13 }}>
+                {selectedLoad.company}
+              </p>
+              <h3 style={{ fontSize: 17 }}>
+                {selectedLoad.from}
+              </h3>
+              <div style={{ color: '#2563eb', paddingLeft: 10 }}>
+                ↓
+              </div>
+              <h3 style={{ fontSize: 17 }}>
+                {selectedLoad.to}
+              </h3>
+            </div>
+
+            {[
+              ['Вартість', formatMoney(selectedLoad.price, selectedLoad.currency)],
+              ['Вага', selectedLoad.weight],
+              ['Відстань', selectedLoad.distance],
+              ['Тип', selectedLoad.type],
+              ['Дата', selectedLoad.date],
+              ['Ринок', selectedLoad.country]
+            ].map(([label, value]) => (
+              <div key={label} style={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                gap: 10,
+                padding: '10px 0',
+                borderBottom: '1px solid #edf1f5',
+                fontSize: 13
+              }}>
+                <span style={{ color: '#64748b' }}>{label}</span>
+                <b>{value}</b>
+              </div>
+            ))}
+
+            <div style={{
+              display: 'flex',
+              gap: 10,
+              marginTop: 22
+            }}>
+              <button
+                onClick={() => declineLoad(selectedLoad.id)}
+                style={{
+                  flex: 1,
+                  padding: 12,
+                  background: '#fee2e2',
+                  color: '#b91c1c',
+                  border: 0,
+                  borderRadius: 8,
+                  fontWeight: 700,
+                  cursor: 'pointer'
+                }}
+              >
+                <X size={15} /> Відхилити
+              </button>
+
+              <button
+                onClick={() => acceptLoad(selectedLoad.id)}
+                style={{
+                  flex: 1,
+                  padding: 12,
+                  background: '#123e69',
+                  color: '#fff',
+                  border: 0,
+                  borderRadius: 8,
+                  fontWeight: 700,
+                  cursor: 'pointer'
+                }}
+              >
+                <Check size={15} /> Прийняти
+              </button>
+            </div>
+          </div>
+        </div>
       )}
     </div>
   )
 }
-
-function ArrowRightIcon() {
-  return <ArrowUpRight size={20} />
-}
-
-function PlaceholderPage({
-  title,
-  description,
-  icon,
-  onBack,
-}: {
-  title: string
-  description: string
-  icon: any
-  onBack: () => void
-}) {
-  return (
-    <div className="placeholder-page">
-      <div className="placeholder-icon">{icon}</div>
-      <span className="eyebrow">NORDWAY LOGISTICS 2.0</span>
-      <h2>{title}</h2>
-      <p>{description}</p>
-      <button className="primary-button" onClick={onBack}>
-        <ArrowLeft size={17} />
-        На головну
-      </button>
-    </div>
-  )
-}
-         
