@@ -1585,7 +1585,13 @@ button {
 
 /* Мобільна адаптація */
 
-@media (max-width: 768px) {
+@media (max-width: 768px) {  .nw-sidebar {
+    transform: translateX(-100%);
+  }
+
+  .nw-sidebar[style*="translateX(0)"] {
+    transform: translateX(0) !important;
+  }
   .nw-sidebar {
     position: fixed !important;
     top: 0;
